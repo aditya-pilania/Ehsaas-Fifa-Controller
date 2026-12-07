@@ -1,0 +1,38 @@
+name: Build Windows Standalone EXE
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-exe:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies & PyInstaller
+        run: |
+          pip install vgamepad websockets pyinstaller
+
+      - name: Build Ehsaas-FIFA-Controller.exe
+        run: |
+          pyinstaller --noconfirm --onefile --console `
+            --name "Ehsaas-FIFA-Controller" `
+            --icon "assets/logo.png" `
+            --add-data "web;web" `
+            --hidden-import "vgamepad" `
+            --hidden-import "websockets" `
+            server.py
+
+      - name: Upload Ehsaas-FIFA-Controller.exe
+        uses: actions/upload-artifact@v4
+        with:
+          name: Ehsaas-FIFA-Controller-Windows-EXE
+          path: dist/Ehsaas-FIFA-Controller.exe
