@@ -96,9 +96,11 @@ jobs:
           python-version: "3.11"
 
       - name: Install dependencies & PyInstaller
+        env:
+          VGAMEPAD_SKIP_VIGEMBUS_INSTALL: "true"
         run: |
           python -m pip install --upgrade pip setuptools wheel
-          pip install --no-build-isolation --prefer-binary --no-input "vgamepad==0.1.0" websockets pyinstaller
+          pip install --no-build-isolation --prefer-binary --no-input vgamepad websockets pyinstaller
 
       - name: Build Ehsaas-FIFA-Controller.exe
         run: |
