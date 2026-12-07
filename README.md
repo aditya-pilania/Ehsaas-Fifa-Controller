@@ -49,17 +49,21 @@ Performing Right-Stick (`RS`) skill moves, Finesse/Power/Chip shots, and quick t
 
 ## How to Connect to Your PC
 
-### 1. PC Setup (One-Time)
-1. Install **Python 3.11+** and the **ViGEmBus Driver** (required for virtual Xbox 360 controllers on Windows).
-2. Install dependencies (if not already installed):
+### Option A: Plug & Play (No Python Required)
+1. Install the **ViGEmBus Driver** on Windows (required for virtual Xbox 360 controllers).
+2. Download **`Ehsaas-FIFA-Controller.exe`** from the **Releases** or **Actions** tab.
+3. Double-click **`Ehsaas-FIFA-Controller.exe`** and note the IP address printed in the console:
+   ```
+   Open on Phone: http://192.168.1.10:8080
+   ```
+
+### Option B: Run from Source (Python)
+1. Install **Python 3.11+** and the **ViGEmBus Driver**.
+2. Install dependencies:
    ```powershell
    pip install vgamepad websockets
    ```
 3. Double-click **`start_controller.bat`** (or run `python server.py`).
-4. Note the IP address printed in the terminal, e.g.:
-   ```
-   Open on Phone: http://192.168.1.10:8080
-   ```
 
 ### 2. Connect via Phone Browser (Zero Install)
 1. Connect your phone to the **same Wi-Fi** as your PC.
