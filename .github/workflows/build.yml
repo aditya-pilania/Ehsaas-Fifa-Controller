@@ -1,0 +1,137 @@
+name: Build Android APK & Windows EXE Release
+
+on:
+  push:
+    branches: [ main, master ]
+    tags: [ "v*" ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  test-bridge:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install vgamepad websockets
+
+      - name: Verify gamepad engine & server
+        run: |
+          python -c "
+          import asyncio
+          from gamepad_engine import FifaGamepadEngine
+          from server import PitchGlassServer
+          eng = FifaGamepadEngine()
+          eng.set_left_stick(0.5, 0.5)
+          eng.reset_all()
+          print('Bridge verification OK')
+          "
+
+  build-android-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install Capacitor & Add Android Platform
+        run: |
+          npm install
+          npx cap add android
+          npx cap sync android
+
+      - name: Configure Landscape, Cleartext Traffic & App Icon
+        run: |
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          sed -i 's/<application/<application android:usesCleartextTraffic="true"/' "$MANIFEST"
+          sed -i 's/android:name=".MainActivity"/android:name=".MainActivity" android:screenOrientation="sensorLandscape"/' "$MANIFEST"
+          for dir in mipmap-mdpi mipmap-hdpi mipmap-xhdpi mipmap-xxhdpi mipmap-xxxhdpi; do
+            mkdir -p "android/app/src/main/res/$dir"
+            cp assets/logo.png "android/app/src/main/res/$dir/ic_launcher.png"
+            cp assets/logo.png "android/app/src/main/res/$dir/ic_launcher_round.png"
+          done
+
+      - name: Build Debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk ../Ehsaas-FIFA-Controller.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Ehsaas-FIFA-Controller-APK
+          path: Ehsaas-FIFA-Controller.apk
+
+  build-windows-exe:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies & PyInstaller
+        run: pip install vgamepad websockets pyinstaller
+
+      - name: Build Ehsaas-FIFA-Controller.exe
+        run: |
+          pyinstaller --noconfirm --onefile --console `
+            --name "Ehsaas-FIFA-Controller" `
+            --icon "assets/logo.png" `
+            --add-data "web;web" `
+            --hidden-import "vgamepad" `
+            --hidden-import "websockets" `
+            server.py
+
+      - name: Upload Windows EXE artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Ehsaas-FIFA-Controller-Windows-EXE
+          path: dist/Ehsaas-FIFA-Controller.exe
+
+  publish-release:
+    needs: [test-bridge, build-android-apk, build-windows-exe]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download APK
+        uses: actions/download-artifact@v4
+        with:
+          name: Ehsaas-FIFA-Controller-APK
+          path: release-assets
+
+      - name: Download Windows EXE
+        uses: actions/download-artifact@v4
+        with:
+          name: Ehsaas-FIFA-Controller-Windows-EXE
+          path: release-assets
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: release-assets/*
+          generate_release_notes: true
