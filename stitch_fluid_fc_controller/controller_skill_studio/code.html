@@ -1,0 +1,607 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Controller &amp; Skill Studio — PitchGlass</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'pitch-emerald': '#30D158',
+        'liquid-cyan': '#32ADE6',
+        'gold-shoot': '#FF9F0A',
+        'crimson-tackle': '#FF453A',
+        'light-primary': '#005AB3',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0073E0',
+        'light-on-primary-container': '#FEFCFF',
+        'light-secondary': '#006E26',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#64FD7D',
+        'light-on-secondary-container': '#007328',
+        'light-tertiary': '#845000',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#A66600',
+        'light-on-tertiary-container': '#FFFBFF',
+        'light-error': '#BD0E12',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD5',
+        'light-on-error-container': '#930007',
+        'light-background': '#FCF8FB',
+        'light-on-background': '#1B1B1D',
+        'light-surface': '#FCF8FB',
+        'light-surface-dim': '#DCD9DC',
+        'light-surface-bright': '#FCF8FB',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F6F3F5',
+        'light-surface-container': '#F0EDEF',
+        'light-surface-container-high': '#EAE7EA',
+        'light-surface-container-highest': '#E4E2E4',
+        'light-on-surface': '#1B1B1D',
+        'light-surface-variant': '#DDE2F3',
+        'light-on-surface-variant': '#414754',
+        'light-outline': '#717786',
+        'light-outline-variant': '#C0C6D6',
+        'light-inverse-surface': '#303032',
+        'light-inverse-on-surface': '#F3F0F2',
+        'light-inverse-primary': '#AAC7FF',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#AAC7FF',
+        'dark-on-primary': '#003064',
+        'dark-primary-container': '#3E90FF',
+        'dark-on-primary-container': '#001E43',
+        'dark-secondary': '#47E266',
+        'dark-on-secondary': '#003910',
+        'dark-secondary-container': '#09BF49',
+        'dark-on-secondary-container': '#004615',
+        'dark-tertiary': '#FFB868',
+        'dark-on-tertiary': '#482900',
+        'dark-tertiary-container': '#CE7F00',
+        'dark-on-tertiary-container': '#301A00',
+        'dark-error': '#FFB4AA',
+        'dark-on-error': '#690004',
+        'dark-error-container': '#930007',
+        'dark-on-error-container': '#FFDAD5',
+        'dark-background': '#131315',
+        'dark-on-background': '#E4E2E4',
+        'dark-surface': '#131315',
+        'dark-surface-dim': '#131315',
+        'dark-surface-bright': '#39393B',
+        'dark-surface-container-lowest': '#0E0E10',
+        'dark-surface-container-low': '#1B1B1D',
+        'dark-surface-container': '#1F1F21',
+        'dark-surface-container-high': '#2A2A2C',
+        'dark-surface-container-highest': '#353437',
+        'dark-on-surface': '#E4E2E4',
+        'dark-surface-variant': '#414754',
+        'dark-on-surface-variant': '#C0C6D6',
+        'dark-outline': '#8B91A0',
+        'dark-outline-variant': '#414754',
+        'dark-inverse-surface': '#E4E2E4',
+        'dark-inverse-on-surface': '#303032',
+        'dark-inverse-primary': '#005DB8',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'safe-inset': '20px',
+      },
+      fontFamily: {
+        'display': ['"Montserrat"', 'sans-serif'],
+        'headline': ['"Montserrat"', 'sans-serif'],
+        'title': ['"Montserrat"', 'sans-serif'],
+        'body': ['"Ubuntu"', 'sans-serif'],
+        'label': ['"Montserrat"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'pad-press': '80ms',
+        'mode-swap': '160ms',
+        'hud-reveal': '240ms',
+      },
+      transitionDelay: {
+        'pad-press': '0ms',
+        'mode-swap': '0ms',
+        'hud-reveal': '0ms',
+      },
+      transitionTimingFunction: {
+        'pad-press': 'ease-out',
+        'mode-swap': 'cubic-bezier(0.2, 0, 0, 1)',
+        'hud-reveal': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&amp;family=Ubuntu:wght@400;500&amp;family=Source+Code+Pro:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .liquid-glass {
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.22),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+        0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+    .liquid-pad {
+      box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.34),
+        inset 0 -2px 6px rgba(0, 0, 0, 0.35),
+        0 10px 24px rgba(0, 0, 0, 0.4);
+    }
+    .editor-grid {
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+  </style>
+</head>
+<body class="bg-dark-surface-container-lowest text-dark-on-surface font-body select-none overflow-x-hidden">
+  <div class="relative min-h-[1024px] w-full flex flex-col justify-between gap-gutter-md p-safe-inset overflow-hidden" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Atmospheric Stadium Floodlight Backdrop -->
+    <img src="https://lh3.googleusercontent.com/aida/ALJJyrCVfAYJN1TuVEFHvQmYJMj2IfUzlhUrCIAhCVRprB20kP4UrLpGMZyp7d5443Ijr5l17kVDOEH2Y1-TRjGZ52Kk5yfH4Jlue2LlTl9kFkxiOvZBn7HXYurdaJIUi-IMuRSK44xRNrY5y0Ex-DM1jvXZHldZWgmIv5c0InesVK8qdc_xMMYxMKMAIKePk6FJJpAYqL0mBdEUmcFNimBN_v1p1y4U9OYcVjy1vBHZiXaQ2aiBK6YP3mP3YmP_Xqdu9dih" alt="Blurred night stadium pitch and floodlight bokeh" class="absolute inset-0 w-full h-full object-cover pointer-events-none">
+    <div class="absolute inset-0 bg-dark-surface-container-lowest/70 pointer-events-none"></div>
+
+    <!-- Top Floating Studio Bar -->
+    <header class="relative z-30 flex flex-wrap items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-md">
+        <!-- COMPONENT: button-icon -->
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Back to In-Match Gamepad" class="liquid-glass inline-flex items-center justify-center w-11 h-11 rounded-full bg-dark-surface-container-high/75 backdrop-blur-xl border border-dark-outline-variant/60 text-dark-on-surface transition-transform duration-pad-press ease-pad-press active:scale-95">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_back</span>
+        </button>
+
+        <div class="flex flex-col">
+          <h1 data-design-text-token="title-lg" class="font-title text-title-lg text-dark-on-surface">Controller &amp; Skill Studio</h1>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Drag any button anywhere on screen, or tap to resize</span>
+        </div>
+      </div>
+
+      <!-- Center: Free Layout vs 5-Skill & Gestures Switcher -->
+      <div role="tablist" aria-label="Studio mode" class="liquid-glass inline-flex items-center gap-gutter-xs p-gutter-xs rounded-full bg-dark-surface-container-high/75 backdrop-blur-xl border border-dark-outline-variant/60">
+        <button role="tab" id="mode-layout" aria-selected="true" class="studio-tab px-gutter-md py-gutter-xs rounded-full bg-dark-primary text-dark-on-primary font-label text-label-lg transition-colors duration-mode-swap">Free Layout</button>
+        <button role="tab" id="mode-skills" aria-selected="false" class="studio-tab px-gutter-md py-gutter-xs rounded-full text-dark-on-surface-variant hover:text-dark-on-surface font-label text-label-lg transition-colors duration-mode-swap">5-Skill &amp; Gestures</button>
+      </div>
+
+      <div class="flex items-center gap-gutter-sm">
+        <button id="btn-reset-layout" type="button" class="liquid-glass inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-dark-surface-container-high/75 backdrop-blur-xl border border-dark-outline-variant/60 text-dark-on-surface font-label text-label-lg transition-transform duration-pad-press ease-pad-press active:scale-95">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">restart_alt</span>
+          <span data-design-text-token="label-lg">Reset</span>
+        </button>
+        <!-- COMPONENT: button-primary -->
+        <button id="btn-save-profile" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-full bg-dark-primary text-dark-on-primary font-label text-label-lg transition-transform duration-pad-press ease-pad-press active:scale-95">
+          <span data-design-text-token="label-lg">Save &amp; Apply</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- VIEW 1: Free-Placement Drag & Drop Layout Canvas -->
+    <main id="view-layout" class="relative z-10 flex-1 rounded-lg border border-dark-outline-variant/50 editor-grid bg-dark-surface-container-lowest/35 backdrop-blur-sm overflow-hidden min-h-96">
+      <!-- Draggable Left Stick -->
+      <div data-control-name="Left Analog Stick" data-default-x="6" data-default-y="26" style="left: 6%; top: 26%;" class="draggable-control absolute cursor-grab active:cursor-grabbing touch-none p-gutter-xs rounded-full ring-2 ring-dark-primary bg-dark-primary/10">
+        <div class="liquid-glass relative w-52 h-52 rounded-full bg-dark-surface-container-high/45 backdrop-blur-xl border border-dark-outline-variant/70 flex items-center justify-center pointer-events-none">
+          <div class="w-20 h-20 rounded-full bg-dark-surface-bright/80 border border-dark-outline-variant flex items-center justify-center">
+            <div class="w-8 h-8 rounded-full bg-dark-primary/30 border border-dark-primary"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Draggable Left Triggers -->
+      <div data-control-name="LB · Run" data-default-x="6" data-default-y="8" style="left: 6%; top: 8%;" class="draggable-control absolute cursor-grab active:cursor-grabbing touch-none">
+        <div class="liquid-glass px-gutter-lg py-gutter-sm rounded-full bg-dark-surface-container-high/75 backdrop-blur-xl border border-dark-outline-variant/60 text-dark-on-surface font-label text-label-lg pointer-events-none">LB · Run</div>
+      </div>
+
+      <div data-control-name="LT · Jockey" data-default-x="18" data-default-y="8" style="left: 18%; top: 8%;" class="draggable-control absolute cursor-grab active:cursor-grabbing touch-none">
+        <div class="liquid-glass px-gutter-lg py-gutter-sm rounded-full bg-dark-surface-container-high/75 backdrop-blur-xl border border-dark-outline-variant/60 text-dark-on-surface font-label text-label-lg pointer-events-none">LT · Jockey</div>
+      </div>
+
+      <!-- Draggable Tactics Card -->
+      <div data-control-name="Quick Tactics" data-default-x="41" data-default-y="18" style="left: 41%; top: 18%;" class="draggable-control absolute cursor-grab active:cursor-grabbing touch-none">
+        <div class="liquid-glass px-gutter-lg py-gutter-md rounded-lg bg-dark-surface-container-high/65 backdrop-blur-xl border border-dark-outline-variant/60 flex flex-col items-center gap-gutter-xs pointer-events-none">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">TACTICS</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-dark-on-surface">Press · Trap · Box</span>
+        </div>
+      </div>
+
+      <!-- Draggable Right Triggers -->
+      <div data-control-name="RB · Finesse" data-default-x="68" data-default-y="8" style="left: 68%; top: 8%;" class="draggable-control absolute cursor-grab active:cursor-grabbing touch-none">
+        <div class="liquid-glass px-gutter-lg py-gutter-sm rounded-full bg-dark-surface-container-high/75 backdrop-blur-xl border border-dark-outline-variant/60 text-dark-on-surface font-label text-label-lg pointer-events-none">RB · Finesse</div>
+      </div>
+
+      <div data-control-name="RT · Pace" data-default-x="82" data-default-y="8" style="left: 82%; top: 8%;" class="draggable-control absolute cursor-grab active:cursor-grabbing touch-none">
+        <div class="liquid-glass px-gutter-lg py-gutter-sm rounded-full bg-dark-surface-container-high/75 backdrop-blur-xl border border-dark-outline-variant/60 text-dark-on-surface font-label text-label-lg pointer-events-none">RT · Pace</div>
+      </div>
+
+      <!-- Draggable THROUGH Halo Pad -->
+      <div data-control-name="THROUGH Pad" data-default-x="66" data-default-y="26" style="left: 66%; top: 26%;" class="draggable-control absolute cursor-grab active:cursor-grabbing touch-none">
+        <div class="w-28 h-28 rounded-full bg-dark-surface-container-highest/35 backdrop-blur-md flex items-center justify-center relative pointer-events-none">
+          <svg class="absolute top-0.5 left-1/2 -translate-x-1/2 w-4 h-2.5 text-dark-tertiary" viewBox="0 0 16 10" fill="none" aria-hidden="true"><path d="M2 8L8 2L14 8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+          <svg class="absolute bottom-0.5 left-1/2 -translate-x-1/2 w-4 h-2.5 text-dark-tertiary" viewBox="0 0 16 10" fill="none" aria-hidden="true"><path d="M2 2L8 8L14 2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+          <svg class="absolute left-0.5 top-1/2 -translate-y-1/2 w-2.5 h-4 text-dark-tertiary" viewBox="0 0 10 16" fill="none" aria-hidden="true"><path d="M8 2L2 8L8 14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+          <svg class="absolute right-0.5 top-1/2 -translate-y-1/2 w-2.5 h-4 text-dark-tertiary" viewBox="0 0 10 16" fill="none" aria-hidden="true"><path d="M2 2L8 8L2 14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+          <div class="liquid-pad w-20 h-20 rounded-full bg-dark-surface-container-high/85 border-2 border-dark-tertiary text-dark-on-surface flex items-center justify-center font-label text-label-sm">THROUGH</div>
+        </div>
+      </div>
+
+      <!-- Draggable SHOOT Halo Pad -->
+      <div data-control-name="SHOOT Pad" data-default-x="81" data-default-y="22" style="left: 81%; top: 22%;" class="draggable-control absolute cursor-grab active:cursor-grabbing touch-none">
+        <div class="w-28 h-28 rounded-full bg-dark-surface-container-highest/35 backdrop-blur-md flex items-center justify-center relative pointer-events-none">
+          <svg class="absolute top-0.5 left-1/2 -translate-x-1/2 w-4 h-2.5 text-gold-shoot" viewBox="0 0 16 10" fill="none" aria-hidden="true"><path d="M2 8L8 2L14 8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+          <svg class="absolute bottom-0.5 left-1/2 -translate-x-1/2 w-4 h-2.5 text-gold-shoot" viewBox="0 0 16 10" fill="none" aria-hidden="true"><path d="M2 2L8 8L14 2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+          <svg class="absolute left-0.5 top-1/2 -translate-y-1/2 w-2.5 h-4 text-gold-shoot" viewBox="0 0 10 16" fill="none" aria-hidden="true"><path d="M8 2L2 8L8 14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+          <svg class="absolute right-0.5 top-1/2 -translate-y-1/2 w-2.5 h-4 text-gold-shoot" viewBox="0 0 10 16" fill="none" aria-hidden="true"><path d="M2 2L8 8L2 14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+          <div class="liquid-pad w-20 h-20 rounded-full bg-dark-surface-container-high/85 border-2 border-gold-shoot text-dark-on-surface flex items-center justify-center font-label text-label-lg">SHOOT</div>
+        </div>
+      </div>
+
+      <!-- Draggable PASS Halo Pad -->
+      <div data-control-name="PASS Pad" data-default-x="62" data-default-y="54" style="left: 62%; top: 54%;" class="draggable-control absolute cursor-grab active:cursor-grabbing touch-none">
+        <div class="w-28 h-28 rounded-full bg-dark-surface-container-highest/35 backdrop-blur-md flex items-center justify-center relative pointer-events-none">
+          <svg class="absolute top-0.5 left-1/2 -translate-x-1/2 w-4 h-2.5 text-liquid-cyan" viewBox="0 0 16 10" fill="none" aria-hidden="true"><path d="M2 8L8 2L14 8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+          <svg class="absolute bottom-0.5 left-1/2 -translate-x-1/2 w-4 h-2.5 text-liquid-cyan" viewBox="0 0 16 10" fill="none" aria-hidden="true"><path d="M2 2L8 8L14 2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+          <svg class="absolute left-0.5 top-1/2 -translate-y-1/2 w-2.5 h-4 text-liquid-cyan" viewBox="0 0 10 16" fill="none" aria-hidden="true"><path d="M8 2L2 8L8 14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+          <svg class="absolute right-0.5 top-1/2 -translate-y-1/2 w-2.5 h-4 text-liquid-cyan" viewBox="0 0 10 16" fill="none" aria-hidden="true"><path d="M2 2L8 8L2 14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+          <div class="liquid-pad w-20 h-20 rounded-full bg-dark-surface-container-high/85 border-2 border-liquid-cyan text-dark-on-surface flex items-center justify-center font-label text-label-lg">PASS</div>
+        </div>
+      </div>
+
+      <!-- Draggable SPRINT SKILL Halo Pad -->
+      <div data-control-name="SPRINT SKILL Pad" data-default-x="77" data-default-y="48" style="left: 77%; top: 48%;" class="draggable-control absolute cursor-grab active:cursor-grabbing touch-none">
+        <div class="w-36 h-36 rounded-full bg-dark-surface-container-highest/35 backdrop-blur-md flex items-center justify-center relative pointer-events-none">
+          <svg class="absolute top-1 left-1/2 -translate-x-1/2 w-5 h-3 text-pitch-emerald" viewBox="0 0 16 10" fill="none" aria-hidden="true"><path d="M2 8L8 2L14 8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+          <svg class="absolute bottom-1 left-1/2 -translate-x-1/2 w-5 h-3 text-pitch-emerald" viewBox="0 0 16 10" fill="none" aria-hidden="true"><path d="M2 2L8 8L14 2" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+          <svg class="absolute left-1 top-1/2 -translate-y-1/2 w-3 h-5 text-pitch-emerald" viewBox="0 0 10 16" fill="none" aria-hidden="true"><path d="M8 2L2 8L8 14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+          <svg class="absolute right-1 top-1/2 -translate-y-1/2 w-3 h-5 text-pitch-emerald" viewBox="0 0 10 16" fill="none" aria-hidden="true"><path d="M2 2L8 8L2 14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+          <div class="liquid-pad w-24 h-24 rounded-full bg-dark-surface-container-highest/90 border-2 border-pitch-emerald text-dark-on-surface flex items-center justify-center text-center font-label text-label-lg text-balance">SPRINT SKILL</div>
+        </div>
+      </div>
+    </main>
+
+    <!-- VIEW 2: 5-Skill & Gestures Mapper (Hidden until tab selected) -->
+    <section id="view-skills" class="hidden relative z-10 flex-1 grid grid-cols-12 gap-gutter-lg items-start">
+      <!-- 5-Skill Right-Stick Mapper -->
+      <div class="col-span-6 liquid-glass rounded-lg bg-dark-surface-container-high/65 backdrop-blur-xl border border-dark-outline-variant/60 p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <div class="flex flex-col gap-gutter-xs">
+            <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-dark-on-surface">5-Skill Right Stick</h2>
+            <p data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant text-balance">Tap or swipe on Sprint to trigger PC Right Stick (RS) skills</p>
+          </div>
+          <span class="material-symbols-outlined text-headline-lg text-pitch-emerald" aria-hidden="true">bolt</span>
+        </div>
+
+        <div class="flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between gap-gutter-sm p-gutter-sm rounded-md bg-dark-surface-container-highest/65 border border-dark-outline-variant/50">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="w-8 h-8 rounded-full bg-pitch-emerald/20 text-pitch-emerald flex items-center justify-center font-label text-label-sm">Tap</span>
+              <select aria-label="Tap skill move" class="bg-dark-surface-container-low text-dark-on-surface font-body text-body-md rounded-sm border border-dark-outline-variant/60 px-gutter-sm py-gutter-xs">
+                <option selected>Stepover</option>
+                <option>Ball Roll</option>
+                <option>La Croqueta</option>
+                <option>Roulette</option>
+              </select>
+            </div>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-pitch-emerald tabular-nums">RS Flick</span>
+          </div>
+
+          <div class="flex items-center justify-between gap-gutter-sm p-gutter-sm rounded-md bg-dark-surface-container-highest/65 border border-dark-outline-variant/50">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="w-8 h-8 rounded-full bg-pitch-emerald/20 text-pitch-emerald flex items-center justify-center font-label text-label-sm">↑</span>
+              <select aria-label="Swipe up skill move" class="bg-dark-surface-container-low text-dark-on-surface font-body text-body-md rounded-sm border border-dark-outline-variant/60 px-gutter-sm py-gutter-xs">
+                <option selected>Elastico</option>
+                <option>Rainbow Flick</option>
+                <option>Berba Spin</option>
+                <option>Sombrero</option>
+              </select>
+            </div>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-pitch-emerald tabular-nums">RS ↺ 90°</span>
+          </div>
+
+          <div class="flex items-center justify-between gap-gutter-sm p-gutter-sm rounded-md bg-dark-surface-container-highest/65 border border-dark-outline-variant/50">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="w-8 h-8 rounded-full bg-pitch-emerald/20 text-pitch-emerald flex items-center justify-center font-label text-label-sm">↓</span>
+              <select aria-label="Swipe down skill move" class="bg-dark-surface-container-low text-dark-on-surface font-body text-body-md rounded-sm border border-dark-outline-variant/60 px-gutter-sm py-gutter-xs">
+                <option selected>Heel-to-Heel</option>
+                <option>Drag Back</option>
+                <option>Stepback</option>
+                <option>Fake Stop</option>
+              </select>
+            </div>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-pitch-emerald tabular-nums">RS ↑ ↓</span>
+          </div>
+
+          <div class="flex items-center justify-between gap-gutter-sm p-gutter-sm rounded-md bg-dark-surface-container-highest/65 border border-dark-outline-variant/50">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="w-8 h-8 rounded-full bg-pitch-emerald/20 text-pitch-emerald flex items-center justify-center font-label text-label-sm">←</span>
+              <select aria-label="Swipe left skill move" class="bg-dark-surface-container-low text-dark-on-surface font-body text-body-md rounded-sm border border-dark-outline-variant/60 px-gutter-sm py-gutter-xs">
+                <option selected>Ball Roll Left</option>
+                <option>McGeady Left</option>
+                <option>La Croqueta L</option>
+              </select>
+            </div>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-pitch-emerald tabular-nums">RS Hold ←</span>
+          </div>
+
+          <div class="flex items-center justify-between gap-gutter-sm p-gutter-sm rounded-md bg-dark-surface-container-highest/65 border border-dark-outline-variant/50">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="w-8 h-8 rounded-full bg-pitch-emerald/20 text-pitch-emerald flex items-center justify-center font-label text-label-sm">→</span>
+              <select aria-label="Swipe right skill move" class="bg-dark-surface-container-low text-dark-on-surface font-body text-body-md rounded-sm border border-dark-outline-variant/60 px-gutter-sm py-gutter-xs">
+                <option selected>Ball Roll Right</option>
+                <option>McGeady Right</option>
+                <option>La Croqueta R</option>
+              </select>
+            </div>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-pitch-emerald tabular-nums">RS Hold →</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4-Button Gesture & PC Keybinding Matrix -->
+      <div class="col-span-6 liquid-glass rounded-lg bg-dark-surface-container-high/65 backdrop-blur-xl border border-dark-outline-variant/60 p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-dark-on-surface">Gestures</h2>
+          <div role="tablist" aria-label="Action button mapping" class="inline-flex items-center gap-gutter-xs p-gutter-xs rounded-full bg-dark-surface-container-lowest/70 border border-dark-outline-variant/50">
+            <button role="tab" aria-selected="true" data-pad-tab="shoot" class="pad-tab px-gutter-sm py-gutter-xs rounded-full bg-dark-primary text-dark-on-primary font-label text-label-sm">Shoot</button>
+            <button role="tab" aria-selected="false" data-pad-tab="pass" class="pad-tab px-gutter-sm py-gutter-xs rounded-full text-dark-on-surface-variant font-label text-label-sm">Pass</button>
+            <button role="tab" aria-selected="false" data-pad-tab="through" class="pad-tab px-gutter-sm py-gutter-xs rounded-full text-dark-on-surface-variant font-label text-label-sm">Through</button>
+          </div>
+        </div>
+
+        <div id="panel-shoot" class="pad-panel flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between p-gutter-sm rounded-md bg-dark-surface-container-highest/65 border border-dark-outline-variant/50">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Tap · Standard Shot</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-gold-shoot tabular-nums">B</span>
+          </div>
+          <div class="flex items-center justify-between p-gutter-sm rounded-md bg-dark-surface-container-highest/65 border border-dark-outline-variant/50">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Swipe ↓ · Finesse Shot</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-gold-shoot tabular-nums">RB + B</span>
+          </div>
+          <div class="flex items-center justify-between p-gutter-sm rounded-md bg-dark-surface-container-highest/65 border border-dark-outline-variant/50">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Swipe → · Power Shot</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-gold-shoot tabular-nums">LB + RB + B</span>
+          </div>
+          <div class="flex items-center justify-between p-gutter-sm rounded-md bg-dark-surface-container-highest/65 border border-dark-outline-variant/50">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Swipe ↑ · Chip Shot</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-gold-shoot tabular-nums">LB + B</span>
+          </div>
+          <div class="flex items-center justify-between p-gutter-sm rounded-md bg-dark-surface-container-highest/65 border border-dark-outline-variant/50">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Swipe ← · Fake Shot</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-gold-shoot tabular-nums">B → A</span>
+          </div>
+        </div>
+
+        <div id="panel-pass" class="pad-panel hidden flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between p-gutter-sm rounded-md bg-dark-surface-container-highest/65 border border-dark-outline-variant/50">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Tap · Ground Pass</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-liquid-cyan tabular-nums">A</span>
+          </div>
+          <div class="flex items-center justify-between p-gutter-sm rounded-md bg-dark-surface-container-highest/65 border border-dark-outline-variant/50">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Double-Tap · High Lift Pass</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-liquid-cyan tabular-nums">2× A</span>
+          </div>
+          <div class="flex items-center justify-between p-gutter-sm rounded-md bg-dark-surface-container-highest/65 border border-dark-outline-variant/50">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Swipe ↑ · Lob / Cross</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-liquid-cyan tabular-nums">X</span>
+          </div>
+          <div class="flex items-center justify-between p-gutter-sm rounded-md bg-dark-surface-container-highest/65 border border-dark-outline-variant/50">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Swipe ↓ · Driven Pass</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-liquid-cyan tabular-nums">RB + A</span>
+          </div>
+          <div class="flex items-center justify-between p-gutter-sm rounded-md bg-dark-surface-container-highest/65 border border-dark-outline-variant/50">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Swipe → · Give &amp; Go</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-liquid-cyan tabular-nums">LB + A</span>
+          </div>
+        </div>
+
+        <div id="panel-through" class="pad-panel hidden flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between p-gutter-sm rounded-md bg-dark-surface-container-highest/65 border border-dark-outline-variant/50">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Tap · Through Ball</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-tertiary tabular-nums">Y</span>
+          </div>
+          <div class="flex items-center justify-between p-gutter-sm rounded-md bg-dark-surface-container-highest/65 border border-dark-outline-variant/50">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Swipe ↑ · Lobbed Through</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-tertiary tabular-nums">LB + Y</span>
+          </div>
+          <div class="flex items-center justify-between p-gutter-sm rounded-md bg-dark-surface-container-highest/65 border border-dark-outline-variant/50">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Swipe ↓ · Trigger Player Run</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-tertiary tabular-nums">LB</span>
+          </div>
+          <div class="flex items-center justify-between p-gutter-sm rounded-md bg-dark-surface-container-highest/65 border border-dark-outline-variant/50">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Swipe → · Threaded Through</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-tertiary tabular-nums">RB + Y</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom Floating Selected-Control Inspector Bar -->
+    <footer class="relative z-30 flex items-center justify-center">
+      <div class="liquid-glass inline-flex flex-wrap items-center gap-gutter-lg px-gutter-lg py-gutter-sm rounded-full bg-dark-surface-container-high/80 backdrop-blur-xl border border-dark-outline-variant/60">
+        <div class="flex items-center gap-gutter-sm">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">SELECTED</span>
+          <span id="inspector-name" data-design-text-token="label-lg" class="font-label text-label-lg text-dark-primary">Left Analog Stick</span>
+          <span id="inspector-coords" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums">6%, 26%</span>
+        </div>
+        <span class="text-dark-outline-variant">|</span>
+        <label class="flex items-center gap-gutter-sm">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Size</span>
+          <input id="slider-scale" type="range" min="75" max="135" value="100" class="w-28 accent-dark-primary">
+          <span id="val-scale" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface tabular-nums">100%</span>
+        </label>
+        <span class="text-dark-outline-variant">|</span>
+        <label class="flex items-center gap-gutter-sm">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Opacity</span>
+          <input id="slider-opacity" type="range" min="40" max="100" value="100" class="w-28 accent-dark-primary">
+          <span id="val-opacity" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface tabular-nums">100%</span>
+        </label>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      // Top studio mode switch (Free Layout vs 5-Skill & Gestures)
+      const modeLayout = document.getElementById('mode-layout');
+      const modeSkills = document.getElementById('mode-skills');
+      const viewLayout = document.getElementById('view-layout');
+      const viewSkills = document.getElementById('view-skills');
+
+      function setStudioMode(mode) {
+        const isLayout = mode === 'layout';
+        modeLayout.setAttribute('aria-selected', String(isLayout));
+        modeSkills.setAttribute('aria-selected', String(!isLayout));
+        modeLayout.className = isLayout
+          ? 'studio-tab px-gutter-md py-gutter-xs rounded-full bg-dark-primary text-dark-on-primary font-label text-label-lg transition-colors duration-mode-swap'
+          : 'studio-tab px-gutter-md py-gutter-xs rounded-full text-dark-on-surface-variant hover:text-dark-on-surface font-label text-label-lg transition-colors duration-mode-swap';
+        modeSkills.className = !isLayout
+          ? 'studio-tab px-gutter-md py-gutter-xs rounded-full bg-dark-primary text-dark-on-primary font-label text-label-lg transition-colors duration-mode-swap'
+          : 'studio-tab px-gutter-md py-gutter-xs rounded-full text-dark-on-surface-variant hover:text-dark-on-surface font-label text-label-lg transition-colors duration-mode-swap';
+        viewLayout.classList.toggle('hidden', !isLayout);
+        viewSkills.classList.toggle('hidden', isLayout);
+      }
+
+      modeLayout.addEventListener('click', () => setStudioMode('layout'));
+      modeSkills.addEventListener('click', () => setStudioMode('skills'));
+
+      // Sub-tabs inside 5-Skill & Gestures
+      const padTabs = document.querySelectorAll('.pad-tab');
+      const padPanels = document.querySelectorAll('.pad-panel');
+      padTabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const target = tab.dataset.padTab;
+          padTabs.forEach((t) => {
+            const active = t === tab;
+            t.setAttribute('aria-selected', String(active));
+            t.className = active
+              ? 'pad-tab px-gutter-sm py-gutter-xs rounded-full bg-dark-primary text-dark-on-primary font-label text-label-sm'
+              : 'pad-tab px-gutter-sm py-gutter-xs rounded-full text-dark-on-surface-variant font-label text-label-sm';
+          });
+          padPanels.forEach((p) => p.classList.toggle('hidden', p.id !== 'panel-' + target));
+        });
+      });
+
+      // Free-Placement Drag & Drop + Resize/Opacity Inspector
+      const controls = document.querySelectorAll('.draggable-control');
+      const inspectorName = document.getElementById('inspector-name');
+      const inspectorCoords = document.getElementById('inspector-coords');
+      const sliderScale = document.getElementById('slider-scale');
+      const sliderOpacity = document.getElementById('slider-opacity');
+      const valScale = document.getElementById('val-scale');
+      const valOpacity = document.getElementById('val-opacity');
+
+      let selected = controls[0];
+
+      function selectControl(el) {
+        controls.forEach((c) => {
+          c.classList.remove('ring-2', 'ring-dark-primary', 'bg-dark-primary/10', 'rounded-full');
+        });
+        selected = el;
+        el.classList.add('ring-2', 'ring-dark-primary', 'bg-dark-primary/10', 'rounded-full');
+        inspectorName.textContent = el.dataset.controlName || 'Control';
+        inspectorCoords.textContent = `${Math.round(parseFloat(el.style.left))}%, ${Math.round(parseFloat(el.style.top))}%`;
+        const scale = el.dataset.scale || '100';
+        const opacity = el.dataset.opacity || '100';
+        sliderScale.value = scale;
+        valScale.textContent = scale + '%';
+        sliderOpacity.value = opacity;
+        valOpacity.textContent = opacity + '%';
+      }
+
+      controls.forEach((ctrl) => {
+        let dragging = false;
+        let offsetX = 0;
+        let offsetY = 0;
+
+        ctrl.addEventListener('pointerdown', (e) => {
+          selectControl(ctrl);
+          dragging = true;
+          ctrl.setPointerCapture(e.pointerId);
+          const rect = ctrl.getBoundingClientRect();
+          offsetX = e.clientX - rect.left;
+          offsetY = e.clientY - rect.top;
+        });
+
+        ctrl.addEventListener('pointermove', (e) => {
+          if (!dragging) return;
+          const canvasRect = viewLayout.getBoundingClientRect();
+          const newLeftPx = Math.max(0, Math.min(canvasRect.width - ctrl.offsetWidth, e.clientX - canvasRect.left - offsetX));
+          const newTopPx = Math.max(0, Math.min(canvasRect.height - ctrl.offsetHeight, e.clientY - canvasRect.top - offsetY));
+          const pctX = (newLeftPx / canvasRect.width) * 100;
+          const pctY = (newTopPx / canvasRect.height) * 100;
+          ctrl.style.left = pctX.toFixed(1) + '%';
+          ctrl.style.top = pctY.toFixed(1) + '%';
+          inspectorCoords.textContent = `${Math.round(pctX)}%, ${Math.round(pctY)}%`;
+        });
+
+        ctrl.addEventListener('pointerup', () => { dragging = false; });
+        ctrl.addEventListener('pointercancel', () => { dragging = false; });
+      });
+
+      sliderScale.addEventListener('input', () => {
+        if (!selected) return;
+        selected.dataset.scale = sliderScale.value;
+        selected.style.transform = `scale(${Number(sliderScale.value) / 100})`;
+        valScale.textContent = sliderScale.value + '%';
+      });
+
+      sliderOpacity.addEventListener('input', () => {
+        if (!selected) return;
+        selected.dataset.opacity = sliderOpacity.value;
+        selected.style.opacity = String(Number(sliderOpacity.value) / 100);
+        valOpacity.textContent = sliderOpacity.value + '%';
+      });
+
+      document.getElementById('btn-reset-layout').addEventListener('click', () => {
+        controls.forEach((c) => {
+          c.style.left = c.dataset.defaultX + '%';
+          c.style.top = c.dataset.defaultY + '%';
+          c.style.transform = 'scale(1)';
+          c.style.opacity = '1';
+          c.dataset.scale = '100';
+          c.dataset.opacity = '100';
+        });
+        selectControl(selected);
+      });
+    })();
+  </script>
+
+
+</body></html>

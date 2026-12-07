@@ -1,0 +1,13 @@
+{
+  "name": "ehsaas-fifa-controller",
+  "version": "1.0.0",
+  "description": "Mobile app-based Xbox 360 controller for FIFA & EA FC with one-tap/swipe skills.",
+  "private": true,
+  "dependencies": {
+    "@capacitor/android": "^6.0.0",
+    "@capacitor/core": "^6.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.0.0"
+  }
+}

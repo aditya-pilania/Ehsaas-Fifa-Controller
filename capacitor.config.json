@@ -1,0 +1,9 @@
+{
+  "appId": "com.ehsaas.fifacontroller",
+  "appName": "Ehsaas FIFA Controller",
+  "webDir": "web",
+  "server": {
+    "cleartext": true,
+    "androidScheme": "http"
+  }
+}

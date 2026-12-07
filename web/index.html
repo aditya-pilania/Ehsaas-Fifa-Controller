@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>Ehsaas FIFA Controller</title>
+  <link rel="icon" type="image/png" href="logo.png">
+  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+  <script>
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'pitch-emerald': '#30D158',
+            'liquid-cyan': '#32ADE6',
+            'gold-shoot': '#FF9F0A',
+            'crimson-tackle': '#FF453A',
+            'dark-primary': '#AAC7FF',
+            'dark-on-primary': '#003064',
+            'dark-tertiary': '#FFB868',
+            'dark-surface': '#0e1412',
+            'dark-surface-container-lowest': '#0E0E10',
+            'dark-surface-container-low': '#1B1B1D',
+            'dark-on-surface': '#E4E2E4',
+            'dark-on-surface-variant': '#C0C6D6'
+          },
+          fontFamily: {
+            'label': ['"Montserrat"', 'sans-serif'],
+            'title': ['"Montserrat"', 'sans-serif'],
+            'body': ['"Ubuntu"', 'sans-serif'],
+            'mono': ['"Source Code Pro"', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&family=Source+Code+Pro:wght@600&family=Ubuntu:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased overflow-hidden w-screen h-screen">
+
+  <!-- Portrait Orientation Prompt -->
+  <div id="portrait-warning" class="hidden fixed inset-0 z-50 bg-dark-surface-container-lowest/95 backdrop-blur-xl flex-col items-center justify-center gap-4 p-6 text-center">
+    <img src="logo.png" alt="Ehsaas FIFA Controller" class="w-20 h-20 object-contain rounded-2xl">
+    <span class="material-symbols-outlined text-4xl text-dark-primary">screen_rotation</span>
+    <h2 class="font-title text-xl font-semibold">Rotate to Landscape</h2>
+    <p class="text-sm text-dark-on-surface-variant max-w-xs">Rotate your phone to landscape to use Ehsaas FIFA Controller.</p>
+  </div>
+
+  <!-- GAMEPAD VIEW (Full-Screen Edge-to-Edge) -->
+  <div id="gamepad-screen" class="fixed inset-0 w-screen h-screen stadium-bg select-none overflow-hidden">
+    <!-- Subtle Stadium Pitch Markings Backdrop -->
+    <svg class="pointer-events-none absolute inset-0 w-full h-full opacity-[0.07]" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMid slice" fill="none">
+      <rect x="40" y="30" width="1120" height="540" stroke="#30D158" stroke-width="2"/>
+      <line x1="600" y1="30" x2="600" y2="570" stroke="#30D158" stroke-width="2"/>
+      <circle cx="600" cy="300" r="88" stroke="#30D158" stroke-width="2"/>
+      <circle cx="600" cy="300" r="5" fill="#30D158"/>
+      <rect x="40" y="150" width="140" height="300" stroke="#30D158" stroke-width="2"/>
+      <rect x="1020" y="150" width="140" height="300" stroke="#30D158" stroke-width="2"/>
+    </svg>
+
+    <!-- Clean Floating Top Liquid Glass HUD Bar -->
+    <header class="pointer-events-none fixed top-2 inset-x-3 z-20 flex items-center justify-between gap-2">
+      <!-- Left: PC Link & Player Slot (Tap to set PC IP for APK) -->
+      <button id="conn-pill-btn" type="button" class="pointer-events-auto liquid-glass inline-flex items-center gap-2 px-3 py-1 rounded-full border border-white/20">
+        <span id="conn-dot" class="w-2 h-2 rounded-full bg-crimson-tackle"></span>
+        <span id="hud-slot" class="font-mono text-[11px] font-semibold text-dark-primary">P1</span>
+        <span id="hud-pc-name" class="font-label text-[11px] font-semibold">CONNECTING</span>
+        <span class="text-white/20">|</span>
+        <span id="hud-ping" class="font-mono text-[11px] text-dark-on-surface-variant tabular-nums">-- ms</span>
+        <span id="hud-hz" class="font-mono text-[11px] text-dark-on-surface-variant tabular-nums">0 Hz</span>
+      </button>
+
+      <!-- Center: Auto Phase Pill Only -->
+      <div class="pointer-events-auto liquid-glass inline-flex items-center p-1 rounded-full border border-white/20">
+        <button id="tab-auto" type="button" class="px-4 py-1 rounded-full bg-pitch-emerald/25 text-pitch-emerald border border-pitch-emerald/40 font-label text-[11px] font-semibold">Auto · ATK</button>
+      </div>
+
+      <!-- Right: Minimal Utility Controls -->
+      <div class="pointer-events-auto flex items-center gap-1.5">
+        <button id="haptics-btn" type="button" aria-label="Toggle haptics" aria-pressed="true" class="liquid-glass inline-flex items-center justify-center w-8 h-8 rounded-full border border-white/20 text-pitch-emerald">
+          <span class="material-symbols-outlined text-base" aria-hidden="true">vibration</span>
+        </button>
+        <button id="fullscreen-btn" type="button" aria-label="Toggle fullscreen" class="liquid-glass inline-flex items-center justify-center w-8 h-8 rounded-full border border-white/20 text-dark-on-surface">
+          <span class="material-symbols-outlined text-base" aria-hidden="true">fullscreen</span>
+        </button>
+        <button id="open-studio-btn" type="button" aria-label="Open Controller Studio" class="liquid-glass inline-flex items-center justify-center w-8 h-8 rounded-full border border-white/20 text-dark-on-surface">
+          <span class="material-symbols-outlined text-base" aria-hidden="true">tune</span>
+        </button>
+        <button id="btn-pause" type="button" aria-label="Pause Menu" class="liquid-glass inline-flex items-center justify-center w-8 h-8 rounded-full border border-white/20 text-dark-on-surface">
+          <span class="material-symbols-outlined text-base" aria-hidden="true">pause</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Ergonomic Playfield (Default Layout Matching User Setup) -->
+    <main id="playfield" class="relative z-10 w-full h-full">
+      <!-- Left Triggers -->
+      <div data-control-id="lb" data-label="LB · Run" data-default-x="3" data-default-y="13" style="left: 3%; top: 13%;" class="playable-control absolute">
+        <button id="btn-lb" type="button" data-button="LB" class="hold-pad liquid-glass px-5 py-2 rounded-full border border-white/20 font-label text-xs font-semibold">LB · Run</button>
+      </div>
+      <div data-control-id="lt" data-label="LT · Jockey" data-default-x="16" data-default-y="13" style="left: 16%; top: 13%;" class="playable-control absolute">
+        <button id="btn-lt" type="button" data-button="LT" class="hold-pad liquid-glass px-5 py-2 rounded-full border border-white/20 font-label text-xs font-semibold">LT · Jockey</button>
+      </div>
+
+      <!-- Virtual Left Analog Stick -->
+      <div data-control-id="stick" data-label="Left Stick" data-default-x="9" data-default-y="44" style="left: 9%; top: 44%;" class="playable-control absolute">
+        <div id="stick-zone" class="liquid-glass relative w-40 h-40 sm:w-44 sm:h-44 rounded-full border border-white/20 flex items-center justify-center touch-none">
+          <div class="absolute inset-4 rounded-full border border-white/15 pointer-events-none"></div>
+          <span class="material-symbols-outlined absolute top-1.5 text-sm text-white/45 pointer-events-none">keyboard_arrow_up</span>
+          <span class="material-symbols-outlined absolute bottom-1.5 text-sm text-white/45 pointer-events-none">keyboard_arrow_down</span>
+          <span class="material-symbols-outlined absolute left-1.5 text-sm text-white/45 pointer-events-none">keyboard_arrow_left</span>
+          <span class="material-symbols-outlined absolute right-1.5 text-sm text-white/45 pointer-events-none">keyboard_arrow_right</span>
+          <div id="stick-cap" class="liquid-stick-cap w-16 h-16 sm:w-18 sm:h-18 rounded-full border border-white/25 flex items-center justify-center pointer-events-none">
+            <div class="w-7 h-7 rounded-full bg-dark-primary/20 border border-dark-primary/50 flex items-center justify-center">
+              <div class="w-2 h-2 rounded-full bg-dark-primary"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Center Quick Tactics -->
+      <div data-control-id="tactics" data-label="Quick Tactics" data-default-x="43" data-default-y="56" style="left: 43%; top: 56%;" class="playable-control absolute">
+        <div class="liquid-glass flex flex-col items-center gap-1.5 p-2.5 rounded-2xl border border-white/20 w-32">
+          <span class="font-label text-[10px] font-semibold text-white/60 uppercase tracking-wider">Tactics</span>
+          <button type="button" data-macro="tactic_team_press" class="tactic-btn w-full py-1 px-2 rounded-full bg-white/10 border border-white/15 font-label text-[11px] font-semibold">Team Press</button>
+          <button type="button" data-macro="tactic_offside_trap" class="tactic-btn w-full py-1 px-2 rounded-full bg-white/10 border border-white/15 font-label text-[11px] font-semibold">Offside Trap</button>
+          <button type="button" data-macro="tactic_get_in_box" class="tactic-btn w-full py-1 px-2 rounded-full bg-white/10 border border-white/15 font-label text-[11px] font-semibold">Get in Box</button>
+        </div>
+      </div>
+
+      <!-- Right Triggers -->
+      <div data-control-id="rb" data-label="RB · Finesse" data-default-x="68" data-default-y="13" style="left: 68%; top: 13%;" class="playable-control absolute">
+        <button id="btn-rb" type="button" data-button="RB" class="hold-pad liquid-glass px-5 py-2 rounded-full border border-white/20 font-label text-xs font-semibold">RB · Finesse</button>
+      </div>
+      <div data-control-id="rt" data-label="RT · Pace" data-default-x="82" data-default-y="13" style="left: 82%; top: 13%;" class="playable-control absolute">
+        <button id="btn-rt" type="button" data-button="RT" class="hold-pad liquid-glass px-5 py-2 rounded-full border border-white/20 font-label text-xs font-semibold">RT · Pace</button>
+      </div>
+
+      <!-- THROUGH / 2ND DEF Halo Pad -->
+      <div data-control-id="through" data-label="THROUGH Pad" data-default-x="71" data-default-y="41" style="left: 71%; top: 41%;" class="playable-control absolute">
+        <div class="liquid-halo relative w-24 h-24 sm:w-28 sm:h-28 rounded-full border border-white/15 flex items-center justify-center">
+          <svg class="pointer-events-none absolute top-0.5 left-1/2 -translate-x-1/2 w-4 h-2.5 text-dark-tertiary" viewBox="0 0 16 10" fill="none"><path d="M2 8L8 2L14 8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <svg class="pointer-events-none absolute bottom-0.5 left-1/2 -translate-x-1/2 w-4 h-2.5 text-dark-tertiary" viewBox="0 0 16 10" fill="none"><path d="M2 2L8 8L14 2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <svg class="pointer-events-none absolute left-0.5 top-1/2 -translate-y-1/2 w-2.5 h-4 text-dark-tertiary" viewBox="0 0 10 16" fill="none"><path d="M8 2L2 8L8 14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <svg class="pointer-events-none absolute right-0.5 top-1/2 -translate-y-1/2 w-2.5 h-4 text-dark-tertiary" viewBox="0 0 10 16" fill="none"><path d="M2 2L8 8L2 14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <button id="btn-through" type="button" data-attack-label="THROUGH" data-defend-label="2ND DEF" class="gesture-pad liquid-pad w-16 h-16 sm:w-20 sm:h-20 rounded-full border-2 border-dark-tertiary/80 flex items-center justify-center touch-none">
+            <span class="pad-label font-label text-[11px] font-semibold">THROUGH</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- SHOOT / TACKLE Halo Pad -->
+      <div data-control-id="shoot" data-label="SHOOT Pad" data-default-x="83" data-default-y="36" style="left: 83%; top: 36%;" class="playable-control absolute">
+        <div class="liquid-halo relative w-24 h-24 sm:w-28 sm:h-28 rounded-full border border-white/15 flex items-center justify-center">
+          <svg class="pointer-events-none absolute top-0.5 left-1/2 -translate-x-1/2 w-4 h-2.5 text-gold-shoot" viewBox="0 0 16 10" fill="none"><path d="M2 8L8 2L14 8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <svg class="pointer-events-none absolute bottom-0.5 left-1/2 -translate-x-1/2 w-4 h-2.5 text-gold-shoot" viewBox="0 0 16 10" fill="none"><path d="M2 2L8 8L14 2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <svg class="pointer-events-none absolute left-0.5 top-1/2 -translate-y-1/2 w-2.5 h-4 text-gold-shoot" viewBox="0 0 10 16" fill="none"><path d="M8 2L2 8L8 14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <svg class="pointer-events-none absolute right-0.5 top-1/2 -translate-y-1/2 w-2.5 h-4 text-gold-shoot" viewBox="0 0 10 16" fill="none"><path d="M2 2L8 8L2 14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <button id="btn-shoot" type="button" data-attack-label="SHOOT" data-defend-label="TACKLE" class="gesture-pad liquid-pad w-16 h-16 sm:w-20 sm:h-20 rounded-full border-2 border-gold-shoot/85 flex items-center justify-center touch-none">
+            <span class="pad-label font-label text-xs font-semibold">SHOOT</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- PASS / SWITCH Halo Pad -->
+      <div data-control-id="pass" data-label="PASS Pad" data-default-x="71" data-default-y="65" style="left: 71%; top: 65%;" class="playable-control absolute">
+        <div class="liquid-halo relative w-24 h-24 sm:w-28 sm:h-28 rounded-full border border-white/15 flex items-center justify-center">
+          <svg class="pointer-events-none absolute top-0.5 left-1/2 -translate-x-1/2 w-4 h-2.5 text-liquid-cyan" viewBox="0 0 16 10" fill="none"><path d="M2 8L8 2L14 8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <svg class="pointer-events-none absolute bottom-0.5 left-1/2 -translate-x-1/2 w-4 h-2.5 text-liquid-cyan" viewBox="0 0 16 10" fill="none"><path d="M2 2L8 8L14 2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <svg class="pointer-events-none absolute left-0.5 top-1/2 -translate-y-1/2 w-2.5 h-4 text-liquid-cyan" viewBox="0 0 10 16" fill="none"><path d="M8 2L2 8L8 14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <svg class="pointer-events-none absolute right-0.5 top-1/2 -translate-y-1/2 w-2.5 h-4 text-liquid-cyan" viewBox="0 0 10 16" fill="none"><path d="M2 2L8 8L2 14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <button id="btn-pass" type="button" data-attack-label="PASS" data-defend-label="SWITCH" class="gesture-pad liquid-pad w-16 h-16 sm:w-20 sm:h-20 rounded-full border-2 border-liquid-cyan/85 flex items-center justify-center touch-none">
+            <span class="pad-label font-label text-xs font-semibold">PASS</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- SPRINT SKILL / SPRINT Halo Pad -->
+      <div data-control-id="sprint" data-label="SPRINT SKILL" data-default-x="82" data-default-y="58" style="left: 82%; top: 58%;" class="playable-control absolute">
+        <div class="liquid-halo relative w-32 h-32 sm:w-36 sm:h-36 rounded-full border border-white/15 flex items-center justify-center">
+          <svg class="pointer-events-none absolute top-1 left-1/2 -translate-x-1/2 w-5 h-3 text-pitch-emerald" viewBox="0 0 16 10" fill="none"><path d="M2 8L8 2L14 8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <svg class="pointer-events-none absolute bottom-1 left-1/2 -translate-x-1/2 w-5 h-3 text-pitch-emerald" viewBox="0 0 16 10" fill="none"><path d="M2 2L8 8L14 2" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <svg class="pointer-events-none absolute left-1 top-1/2 -translate-y-1/2 w-3 h-5 text-pitch-emerald" viewBox="0 0 10 16" fill="none"><path d="M8 2L2 8L8 14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <svg class="pointer-events-none absolute right-1 top-1/2 -translate-y-1/2 w-3 h-5 text-pitch-emerald" viewBox="0 0 10 16" fill="none"><path d="M2 2L8 8L2 14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <button id="btn-sprint" type="button" data-attack-label="SPRINT SKILL" data-defend-label="SPRINT" class="gesture-pad liquid-pad w-20 h-20 sm:w-24 sm:h-24 rounded-full border-2 border-pitch-emerald/85 flex items-center justify-center text-center leading-tight touch-none">
+            <span class="pad-label font-label text-[11px] font-semibold">SPRINT SKILL</span>
+          </button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- PC IP PAIRING MODAL (Useful for APK / Standalone) -->
+  <div id="connect-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="liquid-glass rounded-2xl border border-white/20 p-5 w-full max-w-sm flex flex-col gap-3">
+      <div class="flex items-center justify-between">
+        <h2 class="font-title text-sm font-semibold">Connect to PC Server</h2>
+        <button id="close-connect-btn" type="button" class="text-white/60 hover:text-white">
+          <span class="material-symbols-outlined text-lg">close</span>
+        </button>
+      </div>
+      <p class="text-xs text-dark-on-surface-variant">Enter the PC IP address shown in <code class="text-pitch-emerald">start_controller.bat</code>:</p>
+      <input id="pc-ip-input" type="text" placeholder="192.168.1.10" class="w-full rounded-xl bg-dark-surface-container-low border border-white/20 px-3 py-2 font-mono text-sm text-white">
+      <button id="save-ip-btn" type="button" class="w-full py-2 rounded-full bg-dark-primary text-dark-on-primary font-label text-xs font-semibold">Connect</button>
+    </div>
+  </div>
+
+  <!-- CONTROLLER & SKILL STUDIO OVERLAY (Full-Screen 1:1 Canvas) -->
+  <div id="studio-screen" class="hidden fixed inset-0 z-40 w-screen h-screen stadium-bg overflow-hidden">
+    <header class="pointer-events-none fixed top-2 inset-x-3 z-50 flex items-center justify-between gap-3">
+      <div class="pointer-events-auto flex items-center gap-2.5">
+        <button id="close-studio-btn" type="button" class="liquid-glass inline-flex items-center justify-center w-8 h-8 rounded-full border border-white/20">
+          <span class="material-symbols-outlined text-base">arrow_back</span>
+        </button>
+        <h1 class="font-title text-sm sm:text-base font-semibold">Controller Studio</h1>
+      </div>
+
+      <div role="tablist" class="pointer-events-auto liquid-glass inline-flex items-center gap-1 p-1 rounded-full border border-white/20">
+        <button id="studio-tab-layout" type="button" class="px-3.5 py-1 rounded-full bg-dark-primary text-dark-on-primary font-label text-xs font-semibold">Layout</button>
+        <button id="studio-tab-skills" type="button" class="px-3.5 py-1 rounded-full text-dark-on-surface-variant font-label text-xs font-semibold">5-Skill &amp; Options</button>
+      </div>
+
+      <div class="pointer-events-auto flex items-center gap-2">
+        <button id="studio-reset-btn" type="button" class="liquid-glass px-3 py-1.5 rounded-full border border-white/20 font-label text-xs font-semibold">Reset</button>
+        <button id="studio-save-btn" type="button" class="px-4 py-1.5 rounded-full bg-dark-primary text-dark-on-primary font-label text-xs font-semibold">Save &amp; Apply</button>
+      </div>
+    </header>
+
+    <!-- View 1: Full-Screen WYSIWYG Free Layout Canvas -->
+    <main id="studio-view-layout" class="fixed inset-0 w-screen h-screen editor-grid overflow-hidden"></main>
+
+    <!-- View 2: 5-Skill & Options -->
+    <section id="studio-view-skills" class="hidden fixed inset-0 pt-14 pb-4 px-4 grid grid-cols-1 md:grid-cols-2 gap-3 overflow-y-auto studio-scroll">
+      <div class="liquid-glass rounded-2xl border border-white/20 p-4 flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="font-title text-sm font-semibold">5-Skill Right Stick</h2>
+            <p class="font-label text-[11px] text-dark-on-surface-variant">Tap or swipe Sprint to trigger Right Stick (RS) skills</p>
+          </div>
+          <span class="material-symbols-outlined text-xl text-pitch-emerald">bolt</span>
+        </div>
+        <div id="skill-selectors" class="flex flex-col gap-2"></div>
+      </div>
+
+      <div class="liquid-glass rounded-2xl border border-white/20 p-4 flex flex-col gap-3">
+        <h2 class="font-title text-sm font-semibold">Controller Options</h2>
+        <label class="flex items-center justify-between p-3 rounded-xl bg-white/5 border border-white/15">
+          <div>
+            <div class="font-label text-xs font-semibold">Auto-Rotate Skill Direction</div>
+            <div class="font-body text-[11px] text-dark-on-surface-variant">Align RS skill flicks to your Left Stick facing angle</div>
+          </div>
+          <input id="opt-auto-rotate" type="checkbox" checked class="rounded accent-pitch-emerald w-5 h-5">
+        </label>
+        <div class="p-3 rounded-xl bg-white/5 border border-white/15 flex flex-col gap-1.5">
+          <div class="flex items-center justify-between">
+            <span class="font-label text-xs font-semibold">Left Stick Deadzone</span>
+            <span id="val-deadzone" class="font-mono text-xs text-dark-primary">8%</span>
+          </div>
+          <input id="opt-deadzone" type="range" min="0" max="25" value="8" class="w-full accent-dark-primary">
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom Floating Inspector Bar for Layout Mode -->
+    <footer id="studio-inspector" class="pointer-events-none fixed bottom-2 inset-x-0 z-50 flex items-center justify-center px-3">
+      <div class="pointer-events-auto liquid-glass inline-flex flex-wrap items-center gap-3 sm:gap-4 px-4 py-1.5 rounded-full border border-white/20">
+        <span id="inspector-name" class="font-label text-xs font-semibold text-dark-primary">Left Stick</span>
+        <span class="text-white/20">|</span>
+        <label class="flex items-center gap-1.5">
+          <span class="font-label text-[11px] text-dark-on-surface-variant">Size</span>
+          <input id="slider-scale" type="range" min="40" max="150" value="100" class="w-20 sm:w-24 accent-dark-primary">
+          <span id="val-scale" class="font-mono text-xs tabular-nums">100%</span>
+        </label>
+        <span class="text-white/20">|</span>
+        <label class="flex items-center gap-1.5">
+          <span class="font-label text-[11px] text-dark-on-surface-variant">Opacity</span>
+          <input id="slider-opacity" type="range" min="40" max="100" value="100" class="w-20 sm:w-24 accent-dark-primary">
+          <span id="val-opacity" class="font-mono text-xs tabular-nums">100%</span>
+        </label>
+        <span class="text-white/20">|</span>
+        <div class="flex items-center gap-1" aria-label="Nudge selected control position">
+          <button type="button" data-nudge-x="-0.5" data-nudge-y="0" class="nudge-btn w-6 h-6 rounded-full bg-white/10 border border-white/20 inline-flex items-center justify-center"><span class="material-symbols-outlined text-sm">chevron_left</span></button>
+          <button type="button" data-nudge-x="0" data-nudge-y="-0.5" class="nudge-btn w-6 h-6 rounded-full bg-white/10 border border-white/20 inline-flex items-center justify-center"><span class="material-symbols-outlined text-sm">keyboard_arrow_up</span></button>
+          <button type="button" data-nudge-x="0" data-nudge-y="0.5" class="nudge-btn w-6 h-6 rounded-full bg-white/10 border border-white/20 inline-flex items-center justify-center"><span class="material-symbols-outlined text-sm">keyboard_arrow_down</span></button>
+          <button type="button" data-nudge-x="0.5" data-nudge-y="0" class="nudge-btn w-6 h-6 rounded-full bg-white/10 border border-white/20 inline-flex items-center justify-center"><span class="material-symbols-outlined text-sm">chevron_right</span></button>
+        </div>
+        <span class="text-white/20">|</span>
+        <button id="studio-visibility-btn" type="button" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/10 border border-white/20 font-label text-[11px] font-semibold">
+          <span id="visibility-icon" class="material-symbols-outlined text-sm">visibility</span>
+          <span id="visibility-label">Visible</span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

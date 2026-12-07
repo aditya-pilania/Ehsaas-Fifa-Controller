@@ -1,0 +1,651 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>In-Match Virtual Gamepad — PitchGlass</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'pitch-emerald': '#30D158',
+        'liquid-cyan': '#32ADE6',
+        'gold-shoot': '#FF9F0A',
+        'crimson-tackle': '#FF453A',
+        'light-primary': '#005AB3',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0073E0',
+        'light-on-primary-container': '#FEFCFF',
+        'light-secondary': '#006E26',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#64FD7D',
+        'light-on-secondary-container': '#007328',
+        'light-tertiary': '#845000',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#A66600',
+        'light-on-tertiary-container': '#FFFBFF',
+        'light-error': '#BD0E12',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD5',
+        'light-on-error-container': '#930007',
+        'light-background': '#FCF8FB',
+        'light-on-background': '#1B1B1D',
+        'light-surface': '#FCF8FB',
+        'light-surface-dim': '#DCD9DC',
+        'light-surface-bright': '#FCF8FB',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F6F3F5',
+        'light-surface-container': '#F0EDEF',
+        'light-surface-container-high': '#EAE7EA',
+        'light-surface-container-highest': '#E4E2E4',
+        'light-on-surface': '#1B1B1D',
+        'light-surface-variant': '#DDE2F3',
+        'light-on-surface-variant': '#414754',
+        'light-outline': '#717786',
+        'light-outline-variant': '#C0C6D6',
+        'light-inverse-surface': '#303032',
+        'light-inverse-on-surface': '#F3F0F2',
+        'light-inverse-primary': '#AAC7FF',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#AAC7FF',
+        'dark-on-primary': '#003064',
+        'dark-primary-container': '#3E90FF',
+        'dark-on-primary-container': '#001E43',
+        'dark-secondary': '#47E266',
+        'dark-on-secondary': '#003910',
+        'dark-secondary-container': '#09BF49',
+        'dark-on-secondary-container': '#004615',
+        'dark-tertiary': '#FFB868',
+        'dark-on-tertiary': '#482900',
+        'dark-tertiary-container': '#CE7F00',
+        'dark-on-tertiary-container': '#301A00',
+        'dark-error': '#FFB4AA',
+        'dark-on-error': '#690004',
+        'dark-error-container': '#930007',
+        'dark-on-error-container': '#FFDAD5',
+        'dark-background': '#131315',
+        'dark-on-background': '#E4E2E4',
+        'dark-surface': '#131315',
+        'dark-surface-dim': '#131315',
+        'dark-surface-bright': '#39393B',
+        'dark-surface-container-lowest': '#0E0E10',
+        'dark-surface-container-low': '#1B1B1D',
+        'dark-surface-container': '#1F1F21',
+        'dark-surface-container-high': '#2A2A2C',
+        'dark-surface-container-highest': '#353437',
+        'dark-on-surface': '#E4E2E4',
+        'dark-surface-variant': '#414754',
+        'dark-on-surface-variant': '#C0C6D6',
+        'dark-outline': '#8B91A0',
+        'dark-outline-variant': '#414754',
+        'dark-inverse-surface': '#E4E2E4',
+        'dark-inverse-on-surface': '#303032',
+        'dark-inverse-primary': '#005DB8',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'safe-inset': '20px',
+      },
+      fontFamily: {
+        'display': ['"Montserrat"', 'sans-serif'],
+        'headline': ['"Montserrat"', 'sans-serif'],
+        'title': ['"Montserrat"', 'sans-serif'],
+        'body': ['"Ubuntu"', 'sans-serif'],
+        'label': ['"Montserrat"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'pad-press': '80ms',
+        'mode-swap': '160ms',
+        'hud-reveal': '240ms',
+      },
+      transitionDelay: {
+        'pad-press': '0ms',
+        'mode-swap': '0ms',
+        'hud-reveal': '0ms',
+      },
+      transitionTimingFunction: {
+        'pad-press': 'ease-out',
+        'mode-swap': 'cubic-bezier(0.2, 0, 0, 1)',
+        'hud-reveal': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&amp;family=Ubuntu:wght@400;500&amp;family=Source+Code+Pro:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .liquid-glass {
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.24),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+        0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+    .liquid-halo {
+      background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.03) 72%);
+      backdrop-filter: blur(18px) saturate(170%);
+      -webkit-backdrop-filter: blur(18px) saturate(170%);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow:
+        inset 0 1px 2px rgba(255, 255, 255, 0.28),
+        inset 0 -1px 3px rgba(0, 0, 0, 0.25),
+        0 10px 28px rgba(0, 0, 0, 0.32);
+    }
+    .liquid-pad {
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.06) 48%, rgba(255, 255, 255, 0.02) 100%);
+      backdrop-filter: blur(24px) saturate(190%);
+      -webkit-backdrop-filter: blur(24px) saturate(190%);
+      box-shadow:
+        inset 0 2px 3px rgba(255, 255, 255, 0.65),
+        inset 0 -2px 5px rgba(255, 255, 255, 0.16),
+        0 12px 28px rgba(0, 0, 0, 0.36);
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
+    }
+    .liquid-stick-cap {
+      box-shadow:
+        inset 0 2px 3px rgba(255, 255, 255, 0.45),
+        inset 0 -4px 8px rgba(0, 0, 0, 0.45),
+        0 14px 28px rgba(0, 0, 0, 0.55);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { transition-duration: 0ms !important; }
+    }
+  </style>
+</head>
+<body class="bg-dark-surface-container-lowest text-dark-on-surface font-body select-none overflow-x-hidden">
+  <div class="relative min-h-[1024px] w-full flex flex-col justify-between p-safe-inset overflow-hidden" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Atmospheric Stadium Floodlight Backdrop for Liquid Glass Refraction -->
+    <img src="https://lh3.googleusercontent.com/aida/ALJJyrCVfAYJN1TuVEFHvQmYJMj2IfUzlhUrCIAhCVRprB20kP4UrLpGMZyp7d5443Ijr5l17kVDOEH2Y1-TRjGZ52Kk5yfH4Jlue2LlTl9kFkxiOvZBn7HXYurdaJIUi-IMuRSK44xRNrY5y0Ex-DM1jvXZHldZWgmIv5c0InesVK8qdc_xMMYxMKMAIKePk6FJJpAYqL0mBdEUmcFNimBN_v1p1y4U9OYcVjy1vBHZiXaQ2aiBK6YP3mP3YmP_Xqdu9dih" alt="Blurred night stadium pitch and floodlight bokeh" class="absolute inset-0 w-full h-full object-cover pointer-events-none">
+    <div class="absolute inset-0 bg-dark-surface-container-lowest/65 pointer-events-none"></div>
+
+    <!-- Top Floating Liquid Glass HUD Bar -->
+    <header class="relative z-20 flex flex-wrap items-center justify-between gap-gutter-md">
+      <!-- Left: PC Link & Telemetry -->
+      <div class="flex items-center gap-gutter-sm">
+        <div class="liquid-glass inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-xs rounded-full bg-dark-surface-container-high/70 backdrop-blur-xl border border-dark-outline-variant/60">
+          <span class="w-2.5 h-2.5 rounded-full bg-pitch-emerald"></span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-dark-on-surface">DESKTOP-FC26</span>
+          <span class="text-dark-outline-variant">|</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-pitch-emerald tabular-nums">4 ms</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums">250 Hz</span>
+        </div>
+
+        <!-- COMPONENT: chip-with-icon -->
+        <button data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" type="button" class="liquid-glass inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-dark-surface-container-high/70 backdrop-blur-xl border border-dark-outline-variant/60 text-dark-on-surface font-mono text-mono-sm tabular-nums">
+          <span class="material-symbols-outlined text-title-md text-pitch-emerald" aria-hidden="true">battery_5_bar</span>
+          <span data-design-text-token="mono-sm">88%</span>
+        </button>
+      </div>
+
+      <!-- Center: Attack / Defend Phase Switcher -->
+      <div class="flex items-center gap-gutter-sm">
+        <!-- COMPONENT: tabs-horizontal -->
+        <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal">
+          <div role="tablist" aria-label="Controller phase" class="liquid-glass inline-flex items-center gap-gutter-xs p-gutter-xs rounded-full bg-dark-surface-container-high/75 backdrop-blur-xl border border-dark-outline-variant/60">
+            <button role="tab" id="tab-attack" aria-selected="true" aria-controls="panel-attack" tabindex="0" class="px-gutter-lg py-gutter-xs rounded-full bg-dark-primary text-dark-on-primary font-label text-label-lg transition-colors duration-mode-swap">
+              <span data-design-text-token="label-lg">Attack</span>
+            </button>
+            <button role="tab" id="tab-defend" aria-selected="false" aria-controls="panel-defend" tabindex="-1" class="px-gutter-lg py-gutter-xs rounded-full text-dark-on-surface-variant hover:text-dark-on-surface font-label text-label-lg transition-colors duration-mode-swap">
+              <span data-design-text-token="label-lg">Defend</span>
+            </button>
+          </div>
+          <div role="tabpanel" id="panel-attack" aria-labelledby="tab-attack" tabindex="0" class="sr-only">Attacking controls active</div>
+          <div role="tabpanel" id="panel-defend" aria-labelledby="tab-defend" tabindex="0" hidden class="sr-only">Defending controls active</div>
+        </div>
+      </div>
+
+      <!-- Right: Quick Utility Controls -->
+      <div class="flex items-center gap-gutter-sm">
+        <button id="haptics-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Toggle controller haptics" aria-pressed="true" class="liquid-glass inline-flex items-center justify-center w-11 h-11 rounded-full bg-dark-surface-container-high/75 backdrop-blur-xl border border-dark-outline-variant/60 text-dark-on-surface transition-transform duration-pad-press ease-pad-press active:scale-95">
+          <span class="material-symbols-outlined text-title-lg text-pitch-emerald" aria-hidden="true">vibration</span>
+        </button>
+
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Customize button layout" class="liquid-glass inline-flex items-center justify-center w-11 h-11 rounded-full bg-dark-surface-container-high/75 backdrop-blur-xl border border-dark-outline-variant/60 text-dark-on-surface transition-transform duration-pad-press ease-pad-press active:scale-95">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">tune</span>
+        </button>
+
+        <!-- COMPONENT: button-with-icon -->
+        <button id="btn-pause" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="liquid-glass inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-dark-surface-container-high/75 backdrop-blur-xl border border-dark-outline-variant/60 text-dark-on-surface font-label text-label-lg transition-transform duration-pad-press ease-pad-press active:scale-95">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">pause</span>
+          <span data-design-text-token="label-lg">Menu</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Ergonomic Split: Left Thumbstick | Center Quiet Zone | Right 4-Button Arc -->
+    <main class="relative z-10 flex-1 grid grid-cols-12 items-center gap-gutter-md py-gutter-md">
+      <!-- LEFT THUMB ZONE: Shoulder Triggers + Floating Virtual Analog Stick -->
+      <section aria-label="Movement and left triggers" class="col-span-5 flex flex-col items-center justify-center gap-gutter-lg">
+        <!-- Left Shoulder Triggers (LB / LT) -->
+        <div class="flex items-center gap-gutter-sm">
+          <button type="button" data-action="LB · Player Run" class="action-pad liquid-glass px-gutter-lg py-gutter-sm rounded-full bg-dark-surface-container-high/70 backdrop-blur-xl border border-dark-outline-variant/60 text-dark-on-surface font-label text-label-lg transition-transform duration-pad-press ease-pad-press active:scale-95">
+            <span data-design-text-token="label-lg">LB · Run</span>
+          </button>
+          <button type="button" data-action="LT · Shield / Jockey" class="action-pad liquid-glass px-gutter-lg py-gutter-sm rounded-full bg-dark-surface-container-high/70 backdrop-blur-xl border border-dark-outline-variant/60 text-dark-on-surface font-label text-label-lg transition-transform duration-pad-press ease-pad-press active:scale-95">
+            <span data-design-text-token="label-lg">LT · Jockey</span>
+          </button>
+        </div>
+
+        <!-- Virtual Analog Stick Pad -->
+        <div id="stick-zone" class="liquid-glass relative w-64 h-64 rounded-full bg-dark-surface-container-high/45 backdrop-blur-xl border border-dark-outline-variant/70 flex items-center justify-center touch-none cursor-grab active:cursor-grabbing" aria-label="Virtual left analog stick">
+          <!-- Inner Precision Guide Ring -->
+          <div class="absolute inset-6 rounded-full border border-dark-outline-variant/40 pointer-events-none"></div>
+          <!-- Cardinal Direction Indicators -->
+          <span class="material-symbols-outlined absolute top-3 text-title-md text-dark-on-surface-variant/70 pointer-events-none" aria-hidden="true">keyboard_arrow_up</span>
+          <span class="material-symbols-outlined absolute bottom-3 text-title-md text-dark-on-surface-variant/70 pointer-events-none" aria-hidden="true">keyboard_arrow_down</span>
+          <span class="material-symbols-outlined absolute left-3 text-title-md text-dark-on-surface-variant/70 pointer-events-none" aria-hidden="true">keyboard_arrow_left</span>
+          <span class="material-symbols-outlined absolute right-3 text-title-md text-dark-on-surface-variant/70 pointer-events-none" aria-hidden="true">keyboard_arrow_right</span>
+
+          <!-- Tactile Liquid Glass Thumb Cap -->
+          <div id="stick-cap" class="liquid-stick-cap w-24 h-24 rounded-full bg-dark-surface-bright/80 backdrop-blur-xl border border-dark-outline-variant flex items-center justify-center transition-transform duration-pad-press ease-pad-press">
+            <div class="w-10 h-10 rounded-full bg-dark-primary/25 border border-dark-primary/60 flex items-center justify-center">
+              <div class="w-3 h-3 rounded-full bg-dark-primary"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CENTER QUIET ZONE: Quick Tactics & Live Telemetry -->
+      <section aria-label="Quick tactics and input status" class="col-span-2 flex flex-col items-center justify-center gap-gutter-md">
+        <div class="liquid-glass flex flex-col items-center gap-gutter-sm p-gutter-md rounded-lg bg-dark-surface-container-high/60 backdrop-blur-xl border border-dark-outline-variant/60 w-full">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant uppercase">Tactics</span>
+          <!-- COMPONENT: chip-action -->
+          <button data-component-id="chip-action" data-component-type="chip" data-component-variant="action" data-action="Tactic: Team Press" type="button" class="action-pad w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-dark-surface-container-highest/75 border border-dark-outline-variant/60 text-dark-on-surface font-label text-label-sm transition-transform duration-pad-press ease-pad-press active:scale-95">
+            <span data-design-text-token="label-sm">Team Press</span>
+          </button>
+          <button data-component-id="chip-action" data-component-type="chip" data-component-variant="action" data-action="Tactic: Offside Trap" type="button" class="action-pad w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-dark-surface-container-highest/75 border border-dark-outline-variant/60 text-dark-on-surface font-label text-label-sm transition-transform duration-pad-press ease-pad-press active:scale-95">
+            <span data-design-text-token="label-sm">Offside Trap</span>
+          </button>
+          <button data-component-id="chip-action" data-component-type="chip" data-component-variant="action" data-action="Tactic: Get in Box" type="button" class="action-pad w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-dark-surface-container-highest/75 border border-dark-outline-variant/60 text-dark-on-surface font-label text-label-sm transition-transform duration-pad-press ease-pad-press active:scale-95">
+            <span data-design-text-token="label-sm">Get in Box</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- RIGHT THUMB ZONE: Shoulder Triggers + FC Mobile 4-Button Arc -->
+      <section aria-label="Action buttons and right triggers" class="col-span-5 flex flex-col items-center justify-center gap-gutter-lg">
+        <!-- Right Shoulder Triggers (RB / RT) -->
+        <div class="flex items-center gap-gutter-sm">
+          <button type="button" data-action="RB · Finesse / 2nd Def" class="action-pad liquid-glass px-gutter-lg py-gutter-sm rounded-full bg-dark-surface-container-high/70 backdrop-blur-xl border border-dark-outline-variant/60 text-dark-on-surface font-label text-label-lg transition-transform duration-pad-press ease-pad-press active:scale-95">
+            <span data-design-text-token="label-lg">RB · Finesse</span>
+          </button>
+          <button type="button" data-action="RT · Pace Control" class="action-pad liquid-glass px-gutter-lg py-gutter-sm rounded-full bg-dark-surface-container-high/70 backdrop-blur-xl border border-dark-outline-variant/60 text-dark-on-surface font-label text-label-lg transition-transform duration-pad-press ease-pad-press active:scale-95">
+            <span data-design-text-token="label-lg">RT · Pace</span>
+          </button>
+        </div>
+
+        <!-- FC Mobile 4-Button Arc Cluster with Apple Liquid Glass Halos & 4-Way Chevrons -->
+        <div class="relative w-96 h-72 flex items-center justify-center">
+          <!-- Top-Left: THROUGH / 2ND DEF (Gold Liquid Halo + 4 Chevrons) -->
+          <div class="liquid-halo absolute top-6 left-10 w-28 h-28 rounded-full flex items-center justify-center">
+            <svg class="pointer-events-none absolute top-0.5 left-1/2 -translate-x-1/2 w-4 h-2.5 text-dark-tertiary" viewBox="0 0 16 10" fill="none" aria-hidden="true"><path d="M2 8L8 2L14 8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            <svg class="pointer-events-none absolute bottom-0.5 left-1/2 -translate-x-1/2 w-4 h-2.5 text-dark-tertiary" viewBox="0 0 16 10" fill="none" aria-hidden="true"><path d="M2 2L8 8L14 2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            <svg class="pointer-events-none absolute left-0.5 top-1/2 -translate-y-1/2 w-2.5 h-4 text-dark-tertiary" viewBox="0 0 10 16" fill="none" aria-hidden="true"><path d="M8 2L2 8L8 14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            <svg class="pointer-events-none absolute right-0.5 top-1/2 -translate-y-1/2 w-2.5 h-4 text-dark-tertiary" viewBox="0 0 10 16" fill="none" aria-hidden="true"><path d="M2 2L8 8L2 14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            <button id="btn-through" type="button" data-attack-label="THROUGH" data-defend-label="2ND DEF" data-action="THROUGH" data-gesture-up="LOB THROUGH (LB+Y)" data-gesture-down="TRIGGER RUN (LB)" data-gesture-left="FLAIR THROUGH" data-gesture-right="THREADED (RB+Y)" data-gesture-double="DRIVEN THROUGH" class="gesture-pad action-pad liquid-pad w-20 h-20 rounded-full border-2 border-dark-tertiary/80 text-dark-on-surface flex items-center justify-center transition-transform duration-pad-press ease-pad-press touch-none">
+              <span data-design-text-token="label-sm" class="pad-label font-label text-label-sm">THROUGH</span>
+            </button>
+          </div>
+
+          <!-- Top-Right: SHOOT / TACKLE (Orange Liquid Halo + 4 Chevrons) -->
+          <div class="liquid-halo absolute top-0 right-10 w-28 h-28 rounded-full flex items-center justify-center">
+            <svg class="pointer-events-none absolute top-0.5 left-1/2 -translate-x-1/2 w-4 h-2.5 text-gold-shoot" viewBox="0 0 16 10" fill="none" aria-hidden="true"><path d="M2 8L8 2L14 8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            <svg class="pointer-events-none absolute bottom-0.5 left-1/2 -translate-x-1/2 w-4 h-2.5 text-gold-shoot" viewBox="0 0 16 10" fill="none" aria-hidden="true"><path d="M2 2L8 8L14 2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            <svg class="pointer-events-none absolute left-0.5 top-1/2 -translate-y-1/2 w-2.5 h-4 text-gold-shoot" viewBox="0 0 10 16" fill="none" aria-hidden="true"><path d="M8 2L2 8L8 14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            <svg class="pointer-events-none absolute right-0.5 top-1/2 -translate-y-1/2 w-2.5 h-4 text-gold-shoot" viewBox="0 0 10 16" fill="none" aria-hidden="true"><path d="M2 2L8 8L2 14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            <button id="btn-shoot" type="button" data-attack-label="SHOOT" data-defend-label="TACKLE" data-action="SHOOT (B)" data-gesture-up="CHIP SHOT (LB+B)" data-gesture-down="FINESSE SHOT (RB+B)" data-gesture-left="FAKE SHOT (B→A)" data-gesture-right="POWER SHOT (LB+RB+B)" class="gesture-pad action-pad liquid-pad w-20 h-20 rounded-full border-2 border-gold-shoot/85 text-dark-on-surface flex items-center justify-center transition-transform duration-pad-press ease-pad-press touch-none">
+              <span data-design-text-token="label-lg" class="pad-label font-label text-label-lg">SHOOT</span>
+            </button>
+          </div>
+
+          <!-- Bottom-Left: PASS / SWITCH (Cyan-Blue Liquid Halo + 4 Chevrons) -->
+          <div class="liquid-halo absolute bottom-2 left-2 w-28 h-28 rounded-full flex items-center justify-center">
+            <svg class="pointer-events-none absolute top-0.5 left-1/2 -translate-x-1/2 w-4 h-2.5 text-liquid-cyan" viewBox="0 0 16 10" fill="none" aria-hidden="true"><path d="M2 8L8 2L14 8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            <svg class="pointer-events-none absolute bottom-0.5 left-1/2 -translate-x-1/2 w-4 h-2.5 text-liquid-cyan" viewBox="0 0 16 10" fill="none" aria-hidden="true"><path d="M2 2L8 8L14 2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            <svg class="pointer-events-none absolute left-0.5 top-1/2 -translate-y-1/2 w-2.5 h-4 text-liquid-cyan" viewBox="0 0 10 16" fill="none" aria-hidden="true"><path d="M8 2L2 8L8 14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            <svg class="pointer-events-none absolute right-0.5 top-1/2 -translate-y-1/2 w-2.5 h-4 text-liquid-cyan" viewBox="0 0 10 16" fill="none" aria-hidden="true"><path d="M2 2L8 8L2 14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            <button id="btn-pass" type="button" data-attack-label="PASS" data-defend-label="SWITCH" data-action="PASS (A)" data-gesture-double="LOFTED PASS (2×A)" data-gesture-up="LOB PASS (X)" data-gesture-down="DRIVEN PASS (RB+A)" data-gesture-left="FLAIR PASS (LT+A)" data-gesture-right="GIVE &amp; GO (LB+A)" class="gesture-pad action-pad liquid-pad w-20 h-20 rounded-full border-2 border-liquid-cyan/85 text-dark-on-surface flex items-center justify-center transition-transform duration-pad-press ease-pad-press touch-none">
+              <span data-design-text-token="label-lg" class="pad-label font-label text-label-lg">PASS</span>
+            </button>
+          </div>
+
+          <!-- Bottom-Right Primary: SPRINT & SKILL (Largest Emerald Liquid Halo + 4 Chevrons) -->
+          <div class="liquid-halo absolute bottom-0 right-4 w-36 h-36 rounded-full flex items-center justify-center">
+            <svg class="pointer-events-none absolute top-1 left-1/2 -translate-x-1/2 w-5 h-3 text-pitch-emerald" viewBox="0 0 16 10" fill="none" aria-hidden="true"><path d="M2 8L8 2L14 8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            <svg class="pointer-events-none absolute bottom-1 left-1/2 -translate-x-1/2 w-5 h-3 text-pitch-emerald" viewBox="0 0 16 10" fill="none" aria-hidden="true"><path d="M2 2L8 8L14 2" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            <svg class="pointer-events-none absolute left-1 top-1/2 -translate-y-1/2 w-3 h-5 text-pitch-emerald" viewBox="0 0 10 16" fill="none" aria-hidden="true"><path d="M8 2L2 8L8 14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            <svg class="pointer-events-none absolute right-1 top-1/2 -translate-y-1/2 w-3 h-5 text-pitch-emerald" viewBox="0 0 10 16" fill="none" aria-hidden="true"><path d="M2 2L8 8L2 14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            <button id="btn-sprint" type="button" data-attack-label="SPRINT SKILL" data-defend-label="SPRINT" data-action="SKILL: STEPOVER (RS)" data-gesture-hold="SPRINTING (RT)" data-gesture-up="SKILL: ELASTICO (RS ↑)" data-gesture-down="SKILL: HEEL-TO-HEEL (RS ↓)" data-gesture-left="SKILL: BALL ROLL L (RS ←)" data-gesture-right="SKILL: BALL ROLL R (RS →)" class="gesture-pad action-pad liquid-pad w-24 h-24 rounded-full border-2 border-pitch-emerald/85 text-dark-on-surface flex flex-col items-center justify-center text-center leading-tight transition-transform duration-pad-press ease-pad-press touch-none">
+              <span data-design-text-token="label-sm" class="pad-label font-label text-label-sm">SPRINT SKILL</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Floating Input Telemetry Pill -->
+    <footer class="relative z-20 flex items-center justify-center">
+      <div class="liquid-glass inline-flex items-center gap-gutter-lg px-gutter-lg py-gutter-xs rounded-full bg-dark-surface-container-high/70 backdrop-blur-xl border border-dark-outline-variant/60">
+        <div class="flex items-center gap-gutter-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">STICK</span>
+          <span id="telemetry-stick" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface tabular-nums">0.00, 0.00</span>
+        </div>
+        <span class="text-dark-outline-variant">|</span>
+        <div class="flex items-center gap-gutter-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">INPUT</span>
+          <span id="telemetry-action" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-pitch-emerald tabular-nums">READY</span>
+        </div>
+        <span class="text-dark-outline-variant">|</span>
+        <div class="flex items-center gap-gutter-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">PROFILE</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface">FC Mobile 4-Btn</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const tabAttack = document.getElementById('tab-attack');
+      const tabDefend = document.getElementById('tab-defend');
+      const telemetryAction = document.getElementById('telemetry-action');
+      const telemetryStick = document.getElementById('telemetry-stick');
+      const btnShoot = document.getElementById('btn-shoot');
+      const pads = document.querySelectorAll('.action-pad');
+
+      let currentPhase = 'attack';
+      let gkRushLocked = false;
+      const btnThrough = document.getElementById('btn-through');
+
+      function setGkRushLock(locked) {
+        gkRushLocked = locked;
+        btnThrough.classList.toggle('border-crimson-tackle', locked);
+        btnThrough.classList.toggle('ring-2', locked);
+        btnThrough.classList.toggle('ring-crimson-tackle', locked);
+        btnThrough.classList.toggle('border-dark-tertiary/80', !locked);
+        if (currentPhase === 'defend') {
+          btnThrough.querySelector('.pad-label').textContent = locked ? 'GK RUSH' : '2ND DEF';
+          btnThrough.dataset.action = locked ? 'GK RUSH LOCKED (△/Y)' : '2ND DEF (RB)';
+        }
+      }
+
+      function setPhase(phase) {
+        currentPhase = phase;
+        const isAttack = phase === 'attack';
+        if (isAttack && gkRushLocked) setGkRushLock(false);
+
+        tabAttack.setAttribute('aria-selected', String(isAttack));
+        tabDefend.setAttribute('aria-selected', String(!isAttack));
+        tabAttack.className = isAttack
+          ? 'px-gutter-lg py-gutter-xs rounded-full bg-dark-primary text-dark-on-primary font-label text-label-lg transition-colors duration-mode-swap'
+          : 'px-gutter-lg py-gutter-xs rounded-full text-dark-on-surface-variant hover:text-dark-on-surface font-label text-label-lg transition-colors duration-mode-swap';
+        tabDefend.className = !isAttack
+          ? 'px-gutter-lg py-gutter-xs rounded-full bg-dark-primary text-dark-on-primary font-label text-label-lg transition-colors duration-mode-swap'
+          : 'px-gutter-lg py-gutter-xs rounded-full text-dark-on-surface-variant hover:text-dark-on-surface font-label text-label-lg transition-colors duration-mode-swap';
+
+        [btnThrough, document.getElementById('btn-sprint'), document.getElementById('btn-pass'), btnShoot].forEach((btn) => {
+          const nextLabel = isAttack ? btn.dataset.attackLabel : btn.dataset.defendLabel;
+          btn.dataset.action = nextLabel;
+          btn.querySelector('.pad-label').textContent = nextLabel;
+        });
+
+        btnShoot.classList.toggle('border-gold-shoot/85', isAttack);
+        btnShoot.classList.toggle('border-crimson-tackle', !isAttack);
+
+        telemetryAction.textContent = isAttack ? 'MODE: ATTACK' : 'MODE: DEFEND';
+      }
+
+      tabAttack.addEventListener('click', () => setPhase('attack'));
+      tabDefend.addEventListener('click', () => setPhase('defend'));
+
+      // Tap, Double-Tap, Hold & Physical 4-Way Swipe Drag for FC Mobile Gesture Pads
+      const lastTapMap = new WeakMap();
+      pads.forEach((pad) => {
+        if (!pad.classList.contains('gesture-pad')) {
+          pad.addEventListener('pointerdown', () => {
+            telemetryAction.textContent = (pad.dataset.action || 'ACTION') + ' · SENT';
+          });
+          return;
+        }
+
+        const halo = pad.parentElement;
+        const chevrons = halo ? Array.from(halo.querySelectorAll('svg')) : [];
+        const maxR = pad.id === 'btn-sprint' ? 22 : 16;
+        let startX = 0;
+        let startY = 0;
+        let holdTimer = null;
+        let held = false;
+        let draggingPad = false;
+
+        function resetPadVisuals() {
+          draggingPad = false;
+          pad.style.transform = 'translate(0px, 0px) scale(1)';
+          chevrons.forEach((svg) => {
+            svg.style.transform = '';
+            svg.style.opacity = '';
+          });
+        }
+
+        pad.addEventListener('pointerdown', (e) => {
+          startX = e.clientX;
+          startY = e.clientY;
+          held = false;
+          draggingPad = true;
+          pad.setPointerCapture(e.pointerId);
+          pad.style.transform = 'translate(0px, 0px) scale(0.95)';
+          if (pad.dataset.gestureHold) {
+            holdTimer = setTimeout(() => {
+              held = true;
+              telemetryAction.textContent = currentPhase === 'defend' && pad.id === 'btn-sprint'
+                ? 'SPRINT & CONTAIN (RT)'
+                : pad.dataset.gestureHold;
+            }, 220);
+          }
+        });
+
+        pad.addEventListener('pointermove', (e) => {
+          if (!draggingPad) return;
+          let dx = e.clientX - startX;
+          let dy = e.clientY - startY;
+          const dist = Math.hypot(dx, dy);
+
+          if (dist > 8 && holdTimer) {
+            clearTimeout(holdTimer);
+            holdTimer = null;
+          }
+
+          if (dist > maxR) {
+            dx = (dx / dist) * maxR;
+            dy = (dy / dist) * maxR;
+          }
+
+          pad.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(0.95)`;
+
+          // Highlight active directional chevron (0: up, 1: down, 2: left, 3: right)
+          let activeIdx = -1;
+          if (dist > 12) {
+            if (Math.abs(dx) > Math.abs(dy)) {
+              activeIdx = dx > 0 ? 3 : 2;
+            } else {
+              activeIdx = dy < 0 ? 0 : 1;
+            }
+          }
+          chevrons.forEach((svg, idx) => {
+            svg.style.opacity = activeIdx === -1 ? '' : (idx === activeIdx ? '1' : '0.3');
+            if (idx === activeIdx) {
+              svg.style.transform = idx < 2 ? 'translateX(-50%) scale(1.25)' : 'translateY(-50%) scale(1.25)';
+            } else {
+              svg.style.transform = '';
+            }
+          });
+        });
+
+        pad.addEventListener('pointerup', (e) => {
+          if (holdTimer) clearTimeout(holdTimer);
+          const dx = e.clientX - startX;
+          const dy = e.clientY - startY;
+          const dist = Math.hypot(dx, dy);
+          resetPadVisuals();
+
+          if (held) return;
+
+          // Defend-mode specific trigger behaviors
+          if (currentPhase === 'defend') {
+            if (pad.id === 'btn-through') {
+              // Swipe down locks to Triangle (GK Rush); tapping again returns to default 2nd Def
+              if (dist > 18 && Math.abs(dy) >= Math.abs(dx) && dy > 0) {
+                setGkRushLock(true);
+                telemetryAction.textContent = 'GK RUSH LOCKED (△/Y)';
+                return;
+              }
+              if (gkRushLocked) {
+                setGkRushLock(false);
+                telemetryAction.textContent = 'GK RUSH UNLOCKED · DEFAULT';
+                return;
+              }
+              telemetryAction.textContent = '2ND DEF PRESS (RB) · SENT';
+              return;
+            }
+            if (pad.id === 'btn-shoot') {
+              if (dist > 18 && Math.abs(dy) >= Math.abs(dx) && dy > 0) {
+                telemetryAction.textContent = 'SLIDE TACKLE (X)';
+              } else if (dist > 18) {
+                telemetryAction.textContent = 'HARD TACKLE · SENT';
+              } else {
+                telemetryAction.textContent = 'STAND TACKLE (B) · SENT';
+              }
+              return;
+            }
+            if (pad.id === 'btn-pass') {
+              telemetryAction.textContent = dist > 18 ? 'STICK SWITCH (RS) · SENT' : 'SWITCH PLAYER (LB) · SENT';
+              return;
+            }
+            if (pad.id === 'btn-sprint') {
+              telemetryAction.textContent = 'JOCKEY / CONTAIN (LT) · SENT';
+              return;
+            }
+          }
+
+          if (dist > 18) {
+            if (Math.abs(dx) > Math.abs(dy)) {
+              telemetryAction.textContent = dx > 0
+                ? (pad.dataset.gestureRight || pad.dataset.action)
+                : (pad.dataset.gestureLeft || pad.dataset.action);
+            } else {
+              telemetryAction.textContent = dy < 0
+                ? (pad.dataset.gestureUp || pad.dataset.action)
+                : (pad.dataset.gestureDown || pad.dataset.action);
+            }
+            return;
+          }
+
+          const now = Date.now();
+          const prev = lastTapMap.get(pad) || 0;
+          if (pad.dataset.gestureDouble && now - prev < 280) {
+            lastTapMap.set(pad, 0);
+            telemetryAction.textContent = pad.dataset.gestureDouble;
+          } else {
+            lastTapMap.set(pad, now);
+            telemetryAction.textContent = (pad.dataset.action || 'ACTION') + ' · SENT';
+          }
+        });
+
+        pad.addEventListener('pointercancel', () => {
+          if (holdTimer) clearTimeout(holdTimer);
+          resetPadVisuals();
+        });
+      });
+
+      const hapticsBtn = document.getElementById('haptics-btn');
+      hapticsBtn.addEventListener('click', () => {
+        const active = hapticsBtn.getAttribute('aria-pressed') === 'true';
+        hapticsBtn.setAttribute('aria-pressed', String(!active));
+        hapticsBtn.classList.toggle('text-pitch-emerald', !active);
+        hapticsBtn.classList.toggle('text-dark-on-surface-variant', active);
+        telemetryAction.textContent = !active ? 'HAPTICS ON' : 'HAPTICS OFF';
+      });
+
+      const stickZone = document.getElementById('stick-zone');
+      const stickCap = document.getElementById('stick-cap');
+      let dragging = false;
+
+      function updateStick(e) {
+        const rect = stickZone.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const maxR = rect.width * 0.3;
+        let dx = e.clientX - cx;
+        let dy = e.clientY - cy;
+        const dist = Math.hypot(dx, dy);
+        if (dist > maxR) {
+          dx = (dx / dist) * maxR;
+          dy = (dy / dist) * maxR;
+        }
+        stickCap.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`;
+        const nx = (dx / maxR).toFixed(2);
+        const ny = (-dy / maxR).toFixed(2);
+        telemetryStick.textContent = `${nx}, ${ny}`;
+      }
+
+      stickZone.addEventListener('pointerdown', (e) => {
+        dragging = true;
+        stickZone.setPointerCapture(e.pointerId);
+        updateStick(e);
+      });
+      stickZone.addEventListener('pointermove', (e) => {
+        if (dragging) updateStick(e);
+      });
+      function resetStick() {
+        dragging = false;
+        stickCap.style.transform = 'translate(0px, 0px)';
+        telemetryStick.textContent = '0.00, 0.00';
+      }
+      stickZone.addEventListener('pointerup', resetStick);
+      stickZone.addEventListener('pointercancel', resetStick);
+    })();
+  </script>
+
+
+</body></html>
