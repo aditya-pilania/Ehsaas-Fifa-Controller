@@ -93,9 +93,10 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+          cache: "pip"
 
       - name: Install dependencies & PyInstaller
-        run: pip install vgamepad websockets pyinstaller
+        run: pip install --prefer-binary vgamepad websockets pyinstaller
 
       - name: Build Ehsaas-FIFA-Controller.exe
         run: |
