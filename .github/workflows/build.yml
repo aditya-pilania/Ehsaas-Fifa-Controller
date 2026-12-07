@@ -100,7 +100,7 @@ jobs:
           VGAMEPAD_SKIP_VIGEMBUS_INSTALL: "true"
         run: |
           python -m pip install --upgrade pip setuptools wheel
-          pip install --no-build-isolation --prefer-binary --no-input vgamepad websockets pyinstaller
+          pip install --no-build-isolation --prefer-binary --no-input vgamepad websockets pyinstaller pillow
 
       - name: Build Ehsaas-FIFA-Controller.exe
         run: |
