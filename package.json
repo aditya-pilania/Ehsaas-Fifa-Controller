@@ -1,13 +1,31 @@
 {
   "name": "ehsaas-fifa-controller",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Mobile app-based Xbox 360 controller for FIFA & EA FC with one-tap/swipe skills.",
+  "type": "module",
   "private": true,
+  "scripts": {
+    "build:css": "tailwindcss --config tailwind.config.cjs --input mobile/tailwind.css --output web/tailwind.generated.css --minify",
+    "build": "npm run build:css && vite build",
+    "cap:sync": "npm run build && cap sync",
+    "cap:android": "npm run build && cap sync android && cap open android"
+  },
   "dependencies": {
-    "@capacitor/android": "^6.0.0",
-    "@capacitor/core": "^6.0.0"
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/core": "^6.2.0",
+    "@capacitor/screen-orientation": "^6.0.3",
+    "@capacitor/splash-screen": "^6.0.2",
+    "@capacitor/status-bar": "^6.0.2"
   },
   "devDependencies": {
-    "@capacitor/cli": "^6.0.0"
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^6.2.0",
+    "@tailwindcss/forms": "^0.5.10",
+    "autoprefixer": "^10.4.20",
+    "tailwindcss": "^3.4.17",
+    "vite": "^5.4.21"
+  },
+  "allowScripts": {
+    "esbuild@0.21.5": true
   }
 }

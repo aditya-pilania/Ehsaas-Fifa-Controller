@@ -72,7 +72,8 @@ Performing Right-Stick (`RS`) skill moves, Finesse/Power/Chip shots, and quick t
 
 ### 3. Connect via Android APK
 1. Download the latest **`Ehsaas-FIFA-Controller-APK`** from the **Actions** tab of this repository and install the APK on your Android phone.
-2. Open the app, tap the top-left connection pill (`TAP TO PAIR`), enter your PC's LAN IP (e.g. `192.168.1.10`), and tap **Connect**.
+2. On first launch, enter your PC's LAN IP (e.g. `192.168.1.10`) in the pairing prompt. Later, tap the top-left connection pill to change it.
+3. Keep the phone and PC on the same Wi-Fi network. The app locks to landscape and hides Android system bars while the controller is open.
 
 ---
 
@@ -84,3 +85,22 @@ Ehsaas FIFA Controller supports **up to 4 phones simultaneously** on the same PC
 2. On **Phone 1**, open `http://<PC_IP>:8080` (or open the APK) — it automatically pairs as **`P1`** (Xbox 360 Controller 1).
 3. On **Phone 2**, open the same `http://<PC_IP>:8080` (or APK) — it automatically pairs as **`P2`** (Xbox 360 Controller 2).
 4. Repeat for **`P3`** and **`P4`**, then select sides in FIFA / EA FC and play!
+
+---
+
+## Build the Android App
+
+The mobile build uses Vite and locally compiled Tailwind CSS. The generated CSS is committed under `web/` as well, so the Python-hosted browser controller works without a Tailwind CDN.
+
+```powershell
+npm ci
+npm run build
+npx cap add android       # First build only
+npx capacitor-assets generate --android --assetPath assets
+npx cap sync android
+node scripts/configure-android.cjs
+cd android
+.\gradlew assembleDebug
+```
+
+Push a version tag such as `v1.0.2-beta.1` to build APK/EXE artifacts and publish a public prerelease with checksums.

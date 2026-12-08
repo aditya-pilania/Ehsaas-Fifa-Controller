@@ -1,9 +1,22 @@
 {
   "appId": "com.ehsaas.fifacontroller",
   "appName": "Ehsaas FIFA Controller",
-  "webDir": "web",
+  "webDir": "dist",
   "server": {
     "cleartext": true,
     "androidScheme": "http"
+  },
+  "plugins": {
+    "StatusBar": {
+      "overlaysWebView": true,
+      "style": "DARK"
+    },
+    "SplashScreen": {
+      "launchShowDuration": 1200,
+      "launchAutoHide": true,
+      "backgroundColor": "#0e1412",
+      "androidScaleType": "CENTER_INSIDE",
+      "showSpinner": false
+    }
   }
 }

@@ -1,4 +1,4 @@
-name: Build Android APK & Windows EXE Release
+name: Build Ehsaas FIFA Controller and publish beta
 
 on:
   push:
@@ -9,25 +9,26 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: ehsaas-fifa-build-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   test-bridge:
+    name: Verify PC bridge
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
+      - name: Checkout source
         uses: actions/checkout@v4
-
-      - name: Setup Python 3.11
+      - name: Set up Python 3.11
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-
       - name: Install dependencies
         run: pip install vgamepad websockets
-
-      - name: Verify gamepad engine & server
+      - name: Verify gamepad engine and server
         run: |
           python -c "
-          import asyncio
           from gamepad_engine import FifaGamepadEngine
           from server import PitchGlassServer
           eng = FifaGamepadEngine()
@@ -37,71 +38,67 @@ jobs:
           "
 
   build-android-apk:
+    name: Build Android APK
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
+      - name: Checkout source
         uses: actions/checkout@v4
-
-      - name: Setup Node.js
+      - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: "20"
-
-      - name: Setup Java 17
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
-
-      - name: Install Capacitor & Add Android Platform
+      - name: Install mobile dependencies
+        run: npm ci
+      - name: Build bundled mobile UI
+        run: npm run build
+      - name: Generate Android project
+        run: npx cap add android
+      - name: Generate branded app icon and splash screen
+        run: npx capacitor-assets generate --android --assetPath assets --iconBackgroundColor '#0e1412' --splashBackgroundColor '#0e1412' --logoSplashScale 0.3
+      - name: Sync native plugins and web assets
+        run: npx cap sync android
+      - name: Configure immersive landscape Android shell
+        run: node scripts/configure-android.cjs
+      - name: Build debug APK
+        working-directory: android
         run: |
-          npm install
-          npx cap add android
-          npx cap sync android
-
-      - name: Configure Landscape, Cleartext Traffic & App Icon
-        run: |
-          MANIFEST="android/app/src/main/AndroidManifest.xml"
-          sed -i 's/<application/<application android:usesCleartextTraffic="true"/' "$MANIFEST"
-          sed -i 's/android:name=".MainActivity"/android:name=".MainActivity" android:screenOrientation="sensorLandscape"/' "$MANIFEST"
-          for dir in mipmap-mdpi mipmap-hdpi mipmap-xhdpi mipmap-xxhdpi mipmap-xxxhdpi; do
-            mkdir -p "android/app/src/main/res/$dir"
-            cp assets/logo.png "android/app/src/main/res/$dir/ic_launcher.png"
-            cp assets/logo.png "android/app/src/main/res/$dir/ic_launcher_round.png"
-          done
-
-      - name: Build Debug APK
-        run: |
-          cd android
           chmod +x gradlew
           ./gradlew assembleDebug
           cp app/build/outputs/apk/debug/app-debug.apk ../Ehsaas-FIFA-Controller.apk
-
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: Ehsaas-FIFA-Controller-APK
           path: Ehsaas-FIFA-Controller.apk
+          if-no-files-found: error
+          retention-days: 14
 
   build-windows-exe:
+    name: Build Windows EXE
     runs-on: windows-latest
-    timeout-minutes: 10
+    timeout-minutes: 25
+    env:
+      VGAMEPAD_SKIP_VIGEMBUS_INSTALL: "true"
+      PIP_NO_INPUT: "1"
+      PIP_DISABLE_PIP_VERSION_CHECK: "1"
     steps:
-      - name: Checkout repository
+      - name: Checkout source
         uses: actions/checkout@v4
-
-      - name: Setup Python 3.11
+      - name: Set up Python 3.11
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-
-      - name: Install dependencies & PyInstaller
-        env:
-          VGAMEPAD_SKIP_VIGEMBUS_INSTALL: "true"
+      - name: Install dependencies and PyInstaller
         run: |
           python -m pip install --upgrade pip setuptools wheel
-          pip install --no-build-isolation --prefer-binary --no-input vgamepad websockets pyinstaller pillow
-
+          python -m pip install --verbose --no-input --no-build-isolation --prefer-binary vgamepad websockets pyinstaller pillow
       - name: Build Ehsaas-FIFA-Controller.exe
         run: |
           pyinstaller --noconfirm --onefile --console `
@@ -111,15 +108,17 @@ jobs:
             --hidden-import "vgamepad" `
             --hidden-import "websockets" `
             server.py
-
       - name: Upload Windows EXE artifact
         uses: actions/upload-artifact@v4
         with:
           name: Ehsaas-FIFA-Controller-Windows-EXE
           path: dist/Ehsaas-FIFA-Controller.exe
+          if-no-files-found: error
+          retention-days: 14
 
   publish-release:
-    needs: [test-bridge, build-android-apk, build-windows-exe]
+    name: Publish public release
+    needs: [ test-bridge, build-android-apk, build-windows-exe ]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     steps:
@@ -128,15 +127,34 @@ jobs:
         with:
           name: Ehsaas-FIFA-Controller-APK
           path: release-assets
-
       - name: Download Windows EXE
         uses: actions/download-artifact@v4
         with:
           name: Ehsaas-FIFA-Controller-Windows-EXE
           path: release-assets
-
-      - name: Publish GitHub Release
+      - name: Generate SHA-256 checksums
+        working-directory: release-assets
+        run: sha256sum Ehsaas-FIFA-Controller.apk Ehsaas-FIFA-Controller.exe > SHA256SUMS.txt
+      - name: Publish tagged release
         uses: softprops/action-gh-release@v2
         with:
-          files: release-assets/*
+          token: ${{ secrets.GITHUB_TOKEN }}
+          tag_name: ${{ github.ref_name }}
+          name: Ehsaas FIFA Controller ${{ github.ref_name }}
+          body: |
+            ## Ehsaas FIFA Controller
+
+            ${{ contains(github.ref_name, '-beta') && 'This is a public beta build.' || 'Stable release.' }}
+
+            ### Downloads
+            - Android: `Ehsaas-FIFA-Controller.apk`
+            - Windows: `Ehsaas-FIFA-Controller.exe`
+          prerelease: ${{ contains(github.ref_name, '-beta') }}
+          make_latest: ${{ !contains(github.ref_name, '-beta') }}
+          draft: false
+          fail_on_unmatched_files: true
           generate_release_notes: true
+          files: |
+            release-assets/Ehsaas-FIFA-Controller.apk
+            release-assets/Ehsaas-FIFA-Controller.exe
+            release-assets/SHA256SUMS.txt

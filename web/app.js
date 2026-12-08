@@ -32,9 +32,7 @@
   };
 
   let profile = loadProfile();
-  let ws = null;
-  let reconnectTimer = null;
-  let reconnectDelay = 1000;
+  const wsClient = window.PitchGlassWsClient;
   let stickFrame = 0;
   let pendingStick = null;
   let currentPhase = 'attack';
@@ -93,85 +91,48 @@
   }
 
   function sendWS(obj) {
-    if (ws && ws.readyState === WebSocket.OPEN
-        && (obj.type !== 'stick' || ws.bufferedAmount < 65536)) {
-      ws.send(JSON.stringify(obj));
-      return true;
-    }
-    return false;
+    return wsClient.send(obj);
   }
 
   function connectWS() {
-    if (reconnectTimer) {
-      clearTimeout(reconnectTimer);
-      reconnectTimer = null;
-    }
-    if (ws && (ws.readyState === WebSocket.CONNECTING || ws.readyState === WebSocket.OPEN)) return;
-
     const host = getServerHost().replace(/^https?:\/\//i, '').replace(/:\d+$/, '').trim();
     if (!host) {
-      setConnectionStatus('ENTER PC IP', false);
+      hudPcName.textContent = 'ENTER PC IP';
       return;
     }
-    const wsUrl = `${window.location.protocol === 'https:' ? 'wss' : 'ws'}://${host}:8765`;
-    try {
-      ws = new WebSocket(wsUrl);
-    } catch (_) {
-      setConnectionStatus('CONNECTION ERROR', false);
-      scheduleReconnect();
-      return;
-    }
-    setConnectionStatus('CONNECTING', false);
-    ws.onopen = () => {
-      reconnectDelay = 1000;
-      connDot.className = 'w-2 h-2 rounded-full bg-pitch-emerald';
+    wsClient.connect(host, 8765);
+  }
+
+  wsClient.onStatus((status) => {
+    const connected = status === 'connected';
+    connDot.className = `w-2 h-2 rounded-full ${connected ? 'bg-pitch-emerald' : 'bg-crimson-tackle'}`;
+    if (connected) {
       hudPcName.textContent = 'CONNECTED';
       sendWS({
         type: 'config',
         auto_rotate_skills: profile.autoRotateSkills,
         deadzone: profile.deadzone / 100,
       });
-    };
+    } else {
+      hudPcName.textContent = status === 'connecting' ? 'CONNECTING' : 'OFFLINE · TAP TO PAIR';
+      hudPing.textContent = '-- ms';
+    }
+  });
 
-    ws.onmessage = (ev) => {
-      try {
-        const data = JSON.parse(ev.data);
-        if (data.type === 'pong' && typeof data.ts === 'number') {
-          const rtt = Math.max(1, Math.round(performance.now() - data.ts));
-          hudPing.textContent = `${rtt} ms`;
-          hudPing.className = `font-mono text-[11px] tabular-nums ${rtt < 20 ? 'text-pitch-emerald' : 'text-gold-shoot'}`;
-        } else if (data.type === 'telemetry') {
-          hudSlot.textContent = `P${data.player_slot || 1}`;
-          hudPcName.textContent = data.pc_name || 'PC-LINK';
-          hudHz.textContent = `${data.polling_hz || 0} Hz`;
-        }
-      } catch (_) {}
-    };
-
-    ws.onerror = () => setConnectionStatus('CONNECTION ERROR', false);
-    ws.onclose = () => {
-      if (ws && ws.readyState === WebSocket.CLOSED) ws = null;
-      setConnectionStatus('OFFLINE · TAP TO PAIR', false);
-      scheduleReconnect();
-    };
-  }
-
-  function setConnectionStatus(label, connected) {
-    connDot.className = `w-2 h-2 rounded-full ${connected ? 'bg-pitch-emerald' : 'bg-crimson-tackle'}`;
-    hudPcName.textContent = label;
-  }
-
-  function scheduleReconnect() {
-    if (reconnectTimer) return;
-    reconnectTimer = setTimeout(() => {
-      reconnectTimer = null;
-      connectWS();
-    }, reconnectDelay);
-    reconnectDelay = Math.min(8000, reconnectDelay * 1.6);
-  }
+  wsClient.onMessage((data) => {
+    if (data.type === 'pong' && typeof data.ts === 'number') {
+      const rtt = Math.max(1, Math.round(performance.now() - data.ts));
+      hudPing.textContent = `${rtt} ms`;
+      hudPing.className = `font-mono text-[11px] tabular-nums ${rtt < 20 ? 'text-pitch-emerald' : 'text-gold-shoot'}`;
+    } else if (data.type === 'telemetry') {
+      hudSlot.textContent = `P${data.player_slot || 1}`;
+      hudPcName.textContent = data.pc_name || 'PC-LINK';
+      hudHz.textContent = `${data.polling_hz || 0} Hz`;
+    }
+  });
 
   setInterval(() => {
-    if (ws && ws.readyState === WebSocket.OPEN) {
+    if (wsClient.connected) {
       sendWS({ type: 'ping', ts: performance.now() });
     }
   }, 1500);
@@ -192,14 +153,6 @@
     if (ip) {
       localStorage.setItem(IP_STORAGE_KEY, ip);
       connectModal.classList.add('hidden');
-      if (ws) {
-        ws.onclose = null;
-        ws.onerror = null;
-        ws.onopen = null;
-        ws.onmessage = null;
-        try { ws.close(); } catch (_) {}
-      }
-      ws = null;
       connectWS();
     }
   });
@@ -261,6 +214,10 @@
   });
 
   document.getElementById('fullscreen-btn').addEventListener('click', () => {
+    if (window.PitchGlassNativeShell?.enterFullscreen) {
+      window.PitchGlassNativeShell.enterFullscreen();
+      return;
+    }
     if (!document.fullscreenElement) {
       document.documentElement.requestFullscreen?.().catch(() => {});
     } else {
