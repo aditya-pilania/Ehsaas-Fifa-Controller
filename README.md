@@ -75,6 +75,10 @@ Performing Right-Stick (`RS`) skill moves, Finesse/Power/Chip shots, and quick t
 2. On first launch, enter your PC's LAN IP (e.g. `192.168.1.10`) in the pairing prompt. Later, tap the top-left connection pill to change it.
 3. Keep the phone and PC on the same Wi-Fi network. The app locks to landscape and hides Android system bars while the controller is open.
 
+### Verify the virtual controller
+
+The phone sends touch input to the PC companion; it does not register itself as a browser Gamepad API device. To check detection, keep the companion running and paired, then open a gamepad tester **on the PC**. The PC must have ViGEmBus installed, and the companion console must report `ViGEmBus Xbox 360 Active`. If the phone HUD shows `NO PAD`, Windows did not create the virtual Xbox controller: reinstall ViGEmBus, restart Windows, and start the companion again. A mock-mode connection can show as connected while producing no device for games or gamepad tester sites.
+
 ---
 
 ## How to Connect Multiple Devices (2–4 Players)

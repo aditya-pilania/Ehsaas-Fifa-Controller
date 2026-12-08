@@ -33,8 +33,8 @@
 
   let profile = loadProfile();
   const wsClient = window.PitchGlassWsClient;
-  let stickFrame = 0;
-  let pendingStick = null;
+  let stickSendTimer = null;
+  let stickState = { type: 'stick', x: 0, y: 0 };
   let currentPhase = 'attack';
   let gkRushLocked = false;
   let hapticsEnabled = true;
@@ -127,7 +127,17 @@
     } else if (data.type === 'telemetry') {
       hudSlot.textContent = `P${data.player_slot || 1}`;
       hudPcName.textContent = data.pc_name || 'PC-LINK';
-      hudHz.textContent = `${data.polling_hz || 0} Hz`;
+      if (data.virtual_driver) {
+        hudHz.textContent = `${data.polling_hz || 0} Hz`;
+        hudHz.title = 'Virtual Xbox controller is active';
+        hudHz.classList.remove('text-crimson-tackle');
+        hudHz.classList.add('text-dark-on-surface-variant');
+      } else {
+        hudHz.textContent = 'NO PAD';
+        hudHz.title = 'ViGEmBus is missing or failed to start on the PC. Install/reinstall ViGEmBus, restart Windows, and restart the controller server.';
+        hudHz.classList.remove('text-dark-on-surface-variant');
+        hudHz.classList.add('text-crimson-tackle');
+      }
     }
   });
 
@@ -286,14 +296,22 @@
       dy = (dy / dist) * maxR;
     }
     stickCap.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
-    pendingStick = { type: 'stick', x: dx / maxR, y: -dy / maxR };
-    if (!stickFrame) {
-      stickFrame = requestAnimationFrame(() => {
-        stickFrame = 0;
-        if (pendingStick) sendWS(pendingStick);
-        pendingStick = null;
-      });
-    }
+    stickState = { type: 'stick', x: dx / maxR, y: -dy / maxR };
+  }
+
+  function startStickStream() {
+    if (stickSendTimer) clearInterval(stickSendTimer);
+    // Touch events update the latest position; a fixed foreground stream sends
+    // that state at the same 60 Hz cadence as the F1 controller.
+    sendWS(stickState);
+    stickSendTimer = setInterval(() => sendWS(stickState), 1000 / 60);
+  }
+
+  function stopStickStream() {
+    if (stickSendTimer) clearInterval(stickSendTimer);
+    stickSendTimer = null;
+    stickState = { type: 'stick', x: 0, y: 0 };
+    sendWS(stickState);
   }
 
   stickZone.addEventListener('pointerdown', (e) => {
@@ -301,6 +319,7 @@
     stickPtr = e.pointerId;
     stickZone.setPointerCapture(e.pointerId);
     updateStick(e);
+    startStickStream();
   });
   stickZone.addEventListener('pointermove', (e) => {
     if (e.pointerId === stickPtr) updateStick(e);
@@ -308,11 +327,8 @@
   function resetStick(e) {
     if (e.pointerId !== stickPtr) return;
     stickPtr = null;
-    if (stickFrame) cancelAnimationFrame(stickFrame);
-    stickFrame = 0;
-    pendingStick = null;
     stickCap.style.transform = 'translate3d(0px, 0px, 0)';
-    sendWS({ type: 'stick', x: 0, y: 0 });
+    stopStickStream();
   }
   stickZone.addEventListener('pointerup', resetStick);
   stickZone.addEventListener('pointercancel', resetStick);
