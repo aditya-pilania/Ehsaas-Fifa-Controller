@@ -34,6 +34,9 @@
   let profile = loadProfile();
   let ws = null;
   let reconnectTimer = null;
+  let reconnectDelay = 1000;
+  let stickFrame = 0;
+  let pendingStick = null;
   let currentPhase = 'attack';
   let gkRushLocked = false;
   let hapticsEnabled = true;
@@ -90,9 +93,12 @@
   }
 
   function sendWS(obj) {
-    if (ws && ws.readyState === WebSocket.OPEN) {
+    if (ws && ws.readyState === WebSocket.OPEN
+        && (obj.type !== 'stick' || ws.bufferedAmount < 65536)) {
       ws.send(JSON.stringify(obj));
+      return true;
     }
+    return false;
   }
 
   function connectWS() {
@@ -100,13 +106,24 @@
       clearTimeout(reconnectTimer);
       reconnectTimer = null;
     }
-    if (ws) {
-      try { ws.close(); } catch (_) {}
-    }
+    if (ws && (ws.readyState === WebSocket.CONNECTING || ws.readyState === WebSocket.OPEN)) return;
 
-    const wsUrl = `ws://${getServerHost()}:8765`;
-    ws = new WebSocket(wsUrl);
+    const host = getServerHost().replace(/^https?:\/\//i, '').replace(/:\d+$/, '').trim();
+    if (!host) {
+      setConnectionStatus('ENTER PC IP', false);
+      return;
+    }
+    const wsUrl = `${window.location.protocol === 'https:' ? 'wss' : 'ws'}://${host}:8765`;
+    try {
+      ws = new WebSocket(wsUrl);
+    } catch (_) {
+      setConnectionStatus('CONNECTION ERROR', false);
+      scheduleReconnect();
+      return;
+    }
+    setConnectionStatus('CONNECTING', false);
     ws.onopen = () => {
+      reconnectDelay = 1000;
       connDot.className = 'w-2 h-2 rounded-full bg-pitch-emerald';
       hudPcName.textContent = 'CONNECTED';
       sendWS({
@@ -131,12 +148,26 @@
       } catch (_) {}
     };
 
+    ws.onerror = () => setConnectionStatus('CONNECTION ERROR', false);
     ws.onclose = () => {
-      connDot.className = 'w-2 h-2 rounded-full bg-crimson-tackle';
-      hudPcName.textContent = 'TAP TO PAIR';
-      hudPing.textContent = '-- ms';
-      reconnectTimer = setTimeout(connectWS, 2000);
+      if (ws && ws.readyState === WebSocket.CLOSED) ws = null;
+      setConnectionStatus('OFFLINE · TAP TO PAIR', false);
+      scheduleReconnect();
     };
+  }
+
+  function setConnectionStatus(label, connected) {
+    connDot.className = `w-2 h-2 rounded-full ${connected ? 'bg-pitch-emerald' : 'bg-crimson-tackle'}`;
+    hudPcName.textContent = label;
+  }
+
+  function scheduleReconnect() {
+    if (reconnectTimer) return;
+    reconnectTimer = setTimeout(() => {
+      reconnectTimer = null;
+      connectWS();
+    }, reconnectDelay);
+    reconnectDelay = Math.min(8000, reconnectDelay * 1.6);
   }
 
   setInterval(() => {
@@ -157,12 +188,23 @@
     connectModal.classList.add('hidden');
   });
   document.getElementById('save-ip-btn').addEventListener('click', () => {
-    const ip = pcIpInput.value.trim();
+    const ip = pcIpInput.value.trim().replace(/^https?:\/\//i, '').replace(/:\d+$/, '');
     if (ip) {
       localStorage.setItem(IP_STORAGE_KEY, ip);
       connectModal.classList.add('hidden');
+      if (ws) {
+        ws.onclose = null;
+        ws.onerror = null;
+        ws.onopen = null;
+        ws.onmessage = null;
+        try { ws.close(); } catch (_) {}
+      }
+      ws = null;
       connectWS();
     }
+  });
+  pcIpInput.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') document.getElementById('save-ip-btn').click();
   });
 
   // --- Auto Phase Switcher ---
@@ -287,7 +329,14 @@
       dy = (dy / dist) * maxR;
     }
     stickCap.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
-    sendWS({ type: 'stick', x: dx / maxR, y: -dy / maxR });
+    pendingStick = { type: 'stick', x: dx / maxR, y: -dy / maxR };
+    if (!stickFrame) {
+      stickFrame = requestAnimationFrame(() => {
+        stickFrame = 0;
+        if (pendingStick) sendWS(pendingStick);
+        pendingStick = null;
+      });
+    }
   }
 
   stickZone.addEventListener('pointerdown', (e) => {
@@ -302,6 +351,9 @@
   function resetStick(e) {
     if (e.pointerId !== stickPtr) return;
     stickPtr = null;
+    if (stickFrame) cancelAnimationFrame(stickFrame);
+    stickFrame = 0;
+    pendingStick = null;
     stickCap.style.transform = 'translate3d(0px, 0px, 0)';
     sendWS({ type: 'stick', x: 0, y: 0 });
   }
@@ -782,4 +834,10 @@
 
   applyLayoutToPlayfield();
   connectWS();
+  if (!localStorage.getItem(IP_STORAGE_KEY)
+      && window.Capacitor?.isNativePlatform?.()
+      && ['localhost', '127.0.0.1'].includes(window.location.hostname)) {
+    connectModal.classList.remove('hidden');
+    pcIpInput.placeholder = 'PC address, e.g. 192.168.1.10';
+  }
 })();
